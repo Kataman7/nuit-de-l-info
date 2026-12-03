@@ -80,6 +80,13 @@ Tokens de la démo, comptés dans le journal de session : 37 000 en entrée, 2,9
 
 Hypothèses (énergie par token, puissance d'un cœur, PUE) : [../references/mesure.md](../references/mesure.md). En CO₂, l'équilibre arrive 8 fois plus tard : l'électricité des centres de données d'IA (400 gCO₂e/kWh supposés) est plus carbonée que celle d'un serveur en France (50).
 
+## 6. Sur notre propre code (dépôt de l'équipe, `main` du 3 décembre, f235018)
+
+- Repérage : 12 fichiers de production en 40 ms, **0 alerte** (et 0 avec les tests, `--all`).
+- Lecture ciblée des seuls fichiers « chauds », ceux qui tournent à chaque image : `Stage.tsx`, `DemoScene.tsx`, `Pebbles.tsx`, `Effects.tsx`. Aucune allocation ni `setState` dans `useFrame`, rendu à la demande en `low` ou en pause et arrêté hors écran, ombre de contact calculée une seule fois hors qualité haute, billes en un seul `InstancedMesh`, physique et effets chargés à part. **Rien à corriger** : le starter applique déjà `docs/PERF.md`.
+- Coût de cette vérification : 3 100 tokens de sortie et 8 400 d'entrée, mais **1,3 million de tokens relus en cache**, parce qu'elle a tourné à la fin d'une longue conversation. Soit environ 6 Wh (scénario médian), dont 90 % pour relire le contexte. Dans une session neuve, ce poste disparaît presque.
+- Ce qu'on en retient : quand le code est déjà sobre, le skill le dit sans inventer de problème. À relancer avec `/greenskill-analyser --changed` sur le code du sujet national, une fois qu'il sera écrit.
+
 ## Ce que la démo montre, et ce qu'elle ne montre pas
 
 - **Le gain grandit avec les données** : O(n × m) contre O(n + m). Avec 10 fois plus de posts et de commentaires, l'ancien code fait 100 fois plus de travail, le nouveau 10 fois plus. Le point d'équilibre arrive alors beaucoup plus tôt.
