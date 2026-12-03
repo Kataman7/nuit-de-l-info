@@ -3,6 +3,7 @@
 // « Visite lente » et « Salle calme » pilotent la qualité adaptative déjà présente dans le site.
 
 import { useQuality, type Tier } from '../../lib/quality'
+import { useVisit } from '../musee/state'
 import type { CardId } from './cards'
 
 const ATTRIBUTES: Partial<Record<CardId, string>> = {
@@ -18,6 +19,7 @@ const ATTRIBUTES: Partial<Record<CardId, string>> = {
 // Ce que la Maison a changé, pour pouvoir le rendre tel quel quand la carte quitte la table.
 let pausedBefore: boolean | null = null
 let tierBefore: Tier | null = null
+let chronoBefore: boolean | null = null
 
 export function applyCards(active: CardId[]) {
   const root = document.documentElement
@@ -40,6 +42,16 @@ export function applyCards(active: CardId[]) {
   } else if (tierBefore !== null) {
     useQuality.setState({ tier: tierBefore })
     tierBefore = null
+  }
+
+  // « Temps suspendu » coupe le chrono des souvenirs du musée (WCAG 2.2.1, déjà prévu par le musée).
+  const visit = useVisit.getState()
+  if (active.includes('temps-suspendu')) {
+    if (chronoBefore === null) chronoBefore = visit.sansChrono
+    if (!visit.sansChrono) visit.toggleSansChrono()
+  } else if (chronoBefore !== null) {
+    if (visit.sansChrono !== chronoBefore) visit.toggleSansChrono()
+    chronoBefore = null
   }
 
   setAudioguide(active.includes('audioguide'))

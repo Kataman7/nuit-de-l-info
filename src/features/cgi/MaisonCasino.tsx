@@ -173,6 +173,10 @@ export default function MaisonCasino() {
             className="cgi-table"
             role="dialog"
             aria-labelledby="cgi-title"
+            // Les flèches servent à se déplacer dans la table, pas à faire avancer l'embarcation du musée.
+            onKeyDown={(e) => {
+              if (e.key.startsWith('Arrow')) e.nativeEvent.stopPropagation()
+            }}
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}

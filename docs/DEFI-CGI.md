@@ -19,7 +19,7 @@ Au casino, il y a un dicton : *la Maison gagne toujours*. Chez nous, **la Maison
 
 Les cartes gardées sont mémorisées dans le navigateur et réappliquées à la visite suivante. **Échap** ferme la table.
 
-### Les 9 cartes (5 familles)
+### Les 10 cartes (5 familles)
 
 | Famille | Carte | Effet réel sur le musée |
 |---|---|---|
@@ -29,6 +29,7 @@ Les cartes gardées sont mémorisées dans le navigateur et réappliquées à la
 | ♦ Vue | ☀️ Pleine lumière | fond clair (les images gardent leurs couleurs) |
 | ♣ Mouvement | 🐢 Visite lente | met en pause toutes les animations (branché sur la pause du site) |
 | ♣ Mouvement | 🕯️ Salle calme | mode sobre : 3D en qualité basse et décor atténué (branché sur la qualité adaptative du site) |
+| ♣ Mouvement | ⏳ Temps suspendu | fige le sablier du musée : les souvenirs du futur ne s'effacent plus (branché sur l'option « sans chrono » du musée) |
 | ♥ Navigation | 🚪 Grandes portes | cibles cliquables d'au moins 48 px et grand curseur |
 | ♥ Navigation | 🧵 Fil d'Ariane | focus clavier très visible, liens soulignés |
 | ★ Écoute | 🎧 Audioguide | lecture à voix haute du texte sélectionné ou de l'élément qui a le focus |
@@ -94,7 +95,7 @@ npm test        # tests du Croupier
 
 ```
 src/features/cgi/
-  cards.ts          les 9 cartes, leurs familles et leurs affinités
+  cards.ts          les 10 cartes, leurs familles et leurs affinités
   croupier.ts       le moteur IA (score, softmax, tirage, apprentissage, combinaisons, explications)
   croupier.test.ts  tests unitaires du moteur
   signals.ts        capteurs de comportement (locaux, anonymes)

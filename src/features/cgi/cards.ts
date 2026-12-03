@@ -21,6 +21,7 @@ export type CardId =
   | 'pleine-lumiere'
   | 'visite-lente'
   | 'salle-calme'
+  | 'temps-suspendu'
   | 'grandes-portes'
   | 'fil-d-ariane'
   | 'audioguide'
@@ -92,6 +93,14 @@ export const CARDS: Card[] = [
     symbol: '🕯️',
     effect: 'Passe en mode sobre : 3D allégée et décor atténué, moins de distractions.',
     affinity: { fastScroll: 0.9, rageClicks: 0.8, reducedMotion: 0.8 },
+  },
+  {
+    id: 'temps-suspendu',
+    name: 'Temps suspendu',
+    family: 'mouvement',
+    symbol: '⏳',
+    effect: 'Fige le sablier du musée : les souvenirs du futur ne s’effacent plus, prenez votre temps.',
+    affinity: { dwell: 1.3, selections: 0.4, zoom: 0.3 },
   },
   {
     id: 'grandes-portes',
