@@ -20,6 +20,8 @@ const Salle3D = lazy(() => import('./Salle3D'))
 // des cartes d'accessibilité adaptées à sa façon de visiter le musée.
 
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
+// Curseur maison seulement avec une vraie souris : au doigt ou au stylet, rien ne change.
+const SOURIS_FINE = window.matchMedia('(pointer: fine)').matches
 const FOCUSABLE = 'button:not([disabled]):not([tabindex="-1"]), summary, input, [href], [tabindex="0"]'
 
 // Numéro d'inventaire de chaque carte, comme les pièces du musée.
@@ -219,7 +221,8 @@ export default function MaisonCasino() {
 
 
   const ui = (
-    <div className="cgi-root">
+    <div className={`cgi-root${open && SOURIS_FINE ? ' cgi-souris' : ''}`}>
+      {open && SOURIS_FINE && <Souris />}
       {/* Bandeau de la roulette de l'empathie, hors du musée filtré pour rester lisible. */}
       {empathie && empathie !== 'spinning' && (
         <>
@@ -672,5 +675,74 @@ function Barcode({ value }: { value: string }) {
         <span key={i} style={{ width: w * 2, opacity: i % 2 ? 0 : 1 }} />
       ))}
     </span>
+  )
+}
+
+// Le curseur du salon : un anneau doré qui suit la souris en douceur et un point exact au centre.
+// Il grossit sur ce qui se clique, se resserre au clic et devient une barre dans un champ de texte.
+const CLIQUABLE = 'button, a, input, label, summary, select, textarea, [role="button"]'
+
+function Souris() {
+  const point = useRef<HTMLDivElement>(null)
+  const anneau = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let x = -100
+    let y = -100
+    let ax = x
+    let ay = y
+    let frame = 0
+    const classes = (nom: string, actif: boolean) => {
+      point.current?.classList.toggle(nom, actif)
+      anneau.current?.classList.toggle(nom, actif)
+    }
+    const bouge = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      if (!anneau.current?.classList.contains('is-on')) {
+        ax = e.clientX
+        ay = e.clientY
+      }
+      x = e.clientX
+      y = e.clientY
+      classes('is-on', true)
+      const cible = e.target instanceof Element ? e.target.closest<HTMLElement>(CLIQUABLE) : null
+      const actif = !!cible && !(cible as HTMLButtonElement).disabled
+      classes('is-hover', actif && cible?.tagName !== 'INPUT')
+      classes('is-text', cible?.tagName === 'INPUT')
+    }
+    const appuie = () => classes('is-down', true)
+    const relache = () => classes('is-down', false)
+    const sort = () => classes('is-on', false)
+    const boucle = () => {
+      ax += (x - ax) * (reduit ? 1 : 0.24)
+      ay += (y - ay) * (reduit ? 1 : 0.24)
+      if (point.current) point.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      if (anneau.current) anneau.current.style.transform = `translate3d(${ax}px, ${ay}px, 0)`
+      frame = requestAnimationFrame(boucle)
+    }
+    frame = requestAnimationFrame(boucle)
+    window.addEventListener('pointermove', bouge, { passive: true })
+    window.addEventListener('pointerdown', appuie, { passive: true })
+    window.addEventListener('pointerup', relache, { passive: true })
+    document.documentElement.addEventListener('pointerleave', sort)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pointermove', bouge)
+      window.removeEventListener('pointerdown', appuie)
+      window.removeEventListener('pointerup', relache)
+      document.documentElement.removeEventListener('pointerleave', sort)
+    }
+  }, [])
+
+  return (
+    <>
+      <div ref={anneau} className="cgi-souris-anneau" aria-hidden="true">
+        <span />
+      </div>
+      <div ref={point} className="cgi-souris-point" aria-hidden="true">
+        <span />
+      </div>
+    </>
   )
 }
