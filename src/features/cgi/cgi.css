@@ -50,218 +50,372 @@ html[data-cgi-ariane] #root a {
   text-underline-offset: 0.2em;
 }
 
-/* ---------- La table de la Maison ---------- */
+/* ---------- La salle des jeux : même langage que le musée (encre, papier, signal, Fraunces, étiquettes) ---------- */
 
 .cgi-root {
-  --cgi-felt: #0f3d2e;
-  --cgi-felt-2: #0a2b20;
-  --cgi-gold: #e9c46a;
-  --cgi-paper: var(--color-paper, #f2efe9);
   --cgi-ink: var(--color-ink, #0d0d10);
+  --cgi-panel: #101014;
+  --cgi-paper: var(--color-paper, #f2efe9);
   --cgi-signal: var(--color-signal, #ff5a1f);
+  --cgi-line: rgb(242 239 233 / 0.16);
+  --cgi-display: var(--font-display, "Fraunces Variable", Georgia, serif);
+  --cgi-mono: var(--font-mono, ui-monospace, monospace);
   font-family: var(--font-sans, system-ui, sans-serif);
   color: var(--cgi-paper);
 }
-
 .cgi-root button {
   font: inherit;
-  cursor: pointer;
-  border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--cgi-gold) 70%, transparent);
-  background: transparent;
   color: inherit;
-  padding: 0.45rem 0.9rem;
-  min-height: 44px;
-}
-.cgi-root button:hover {
-  background: color-mix(in srgb, var(--cgi-gold) 15%, transparent);
+  cursor: pointer;
 }
 .cgi-root button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 .cgi-root :focus-visible {
-  outline: 3px solid var(--cgi-gold);
+  outline: 2px solid var(--cgi-signal);
   outline-offset: 3px;
 }
 
-.cgi-trigger {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: var(--cgi-felt) !important;
-  box-shadow: 0 8px 30px #0008;
+/* Étiquette de musée : petites capitales à chasse fixe. */
+.cgi-etiquette {
+  margin: 0;
+  font-family: var(--cgi-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.cgi-signal { color: var(--cgi-signal); }
+.cgi-muted { color: rgb(242 239 233 / 0.62); }
+.cgi-small { font-size: 0.8rem; margin: 0; }
+.cgi-num { font-family: var(--cgi-display); font-variant-numeric: tabular-nums; font-weight: 400; }
+.cgi-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.cgi-pill {
+  min-height: 2.5rem;
+  border: 1px solid rgb(242 239 233 / 0.28);
+  border-radius: 999px;
+  background: rgb(13 13 16 / 0.65);
+  padding: 0.45rem 1rem;
+  font-family: var(--cgi-mono) !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.cgi-pill:hover { border-color: var(--cgi-paper); }
+.cgi-pill--signal {
+  border-color: var(--cgi-signal);
+  background: var(--cgi-signal);
+  color: var(--cgi-ink) !important;
   font-weight: 600;
 }
-.cgi-trigger--nudge {
-  animation: cgi-pulse 1.6s ease-in-out infinite;
-}
-@keyframes cgi-pulse {
-  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--cgi-gold) 35%, transparent); }
-}
+.cgi-pill--signal:hover { box-shadow: 0 0 0 6px rgb(255 90 31 / 0.2); transform: translateY(-1px); }
+.cgi-pill--small { min-height: 2.1rem; padding: 0.3rem 0.8rem; }
 
-.cgi-chip {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.2rem;
-  height: 2.2rem;
-  padding: 0 0.3rem;
-  border-radius: 50%;
-  background: var(--cgi-signal);
-  color: #fff;
-  font-size: 0.85rem;
-  border: 3px dashed #fff;
-}
-
-.cgi-nudge {
+/* Le jeton d'entrée : une vraie plaque de casino, couleur signal. */
+.cgi-trigger {
   position: fixed;
-  right: 1rem;
-  bottom: 5rem;
-  z-index: 60;
-  display: flex;
-  flex-wrap: wrap;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  max-width: min(26rem, calc(100vw - 2rem));
-  padding: 0.6rem 0.8rem;
-  border-radius: 14px;
-  background: var(--cgi-felt-2);
-  border: 1px solid var(--cgi-gold);
-  box-shadow: 0 8px 30px #0008;
+  gap: 0.75rem;
+  border: 1px solid var(--cgi-line);
+  border-radius: 999px;
+  background: rgb(13 13 16 / 0.72);
+  backdrop-filter: blur(6px);
+  padding: 0.35rem 1.1rem 0.35rem 0.35rem;
+  transition: border-color 0.2s ease;
 }
-
-.cgi-table {
-  position: fixed;
-  right: 1rem;
-  bottom: 5rem;
-  z-index: 61;
-  width: min(30rem, calc(100vw - 2rem));
-  max-height: calc(100svh - 7rem);
-  overflow: auto;
-  padding: 1.1rem 1.2rem;
-  border-radius: 20px;
-  background: radial-gradient(120% 90% at 50% 0%, var(--cgi-felt), var(--cgi-felt-2));
-  border: 2px solid var(--cgi-gold);
-  box-shadow: 0 20px 60px #000a;
-}
-.cgi-table h2,
-.cgi-table h3 {
-  margin: 0.9rem 0 0.5rem;
-  color: var(--cgi-gold);
-  font-weight: 650;
-}
-.cgi-table h2 { margin-top: 0; font-size: 1.35rem; }
-.cgi-table h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; }
-
-.cgi-head { display: flex; justify-content: space-between; align-items: center; }
-.cgi-close { border: none !important; }
-
-.cgi-croupier {
-  display: flex;
-  gap: 0.7rem;
-  align-items: flex-start;
-  padding: 0.7rem;
-  border-radius: 14px;
-  background: #0006;
-}
-.cgi-croupier p { margin: 0; line-height: 1.5; }
-.cgi-avatar {
-  flex: none;
+.cgi-trigger:hover { border-color: var(--cgi-paper); }
+.cgi-chip {
   display: grid;
   place-items: center;
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 50%;
-  background: var(--cgi-paper);
-  font-size: 1.5rem;
+  background:
+    radial-gradient(circle, var(--cgi-signal) 0 52%, transparent 53%),
+    repeating-conic-gradient(var(--cgi-paper) 0 12deg, var(--cgi-signal) 12deg 30deg);
+  color: var(--cgi-ink);
+  font-family: var(--cgi-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--cgi-signal);
+  transition: transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.cgi-trigger:hover .cgi-chip { transform: rotate(150deg); }
+.cgi-trigger:hover .cgi-chip > span { display: inline-block; transform: rotate(-150deg); }
+.cgi-trigger--nudge .cgi-chip { animation: cgi-pulse 1.6s ease-in-out infinite; }
+@keyframes cgi-pulse {
+  50% { box-shadow: inset 0 0 0 2px var(--cgi-signal), 0 0 0 9px rgb(255 90 31 / 0.25); }
 }
 
-.cgi-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-.cgi-primary { background: var(--cgi-signal) !important; border-color: var(--cgi-signal) !important; color: #fff; font-weight: 600; }
-.cgi-muted { opacity: 0.8; font-size: 0.95rem; }
+/* La suggestion spontanée d'Obscura. */
+.cgi-nudge {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 5.2rem;
+  z-index: 40;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(22rem, calc(100vw - 2.5rem));
+  border: 1px solid var(--cgi-line);
+  border-left: 2px solid var(--cgi-signal);
+  border-radius: 6px;
+  background: rgb(16 16 20 / 0.94);
+  padding: 0.9rem 1rem;
+}
+.cgi-nudge-text { margin: 0; font-family: var(--cgi-display); font-size: 1.15rem; line-height: 1.3; }
+.cgi-nudge-text em { font-style: italic; color: var(--cgi-signal); }
 
+/* La table : un panneau qui glisse depuis la droite, comme le Plan du musée. */
+.cgi-table {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  width: min(32rem, 100vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid rgb(242 239 233 / 0.14);
+  background: var(--cgi-panel);
+  padding: 1.25rem 1.5rem 2rem;
+  box-shadow: -30px 0 80px rgb(0 0 0 / 0.55);
+}
+.cgi-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.cgi-title {
+  margin: 1.6rem 0 0;
+  font-family: var(--cgi-display);
+  font-size: clamp(2.6rem, 9vw, 3.4rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.cgi-title em { font-style: italic; }
+.cgi-lead { margin: 0.8rem 0 0; color: rgb(242 239 233 / 0.78); line-height: 1.55; }
+
+/* La voix d'Obscura : même invite que l'entrée du musée. */
+.cgi-obscura {
+  margin-top: 1.4rem;
+  border-left: 2px solid var(--cgi-signal);
+  padding: 0.2rem 0 0.2rem 1rem;
+}
+.cgi-obscura-text {
+  margin: 0.35rem 0 0;
+  font-family: var(--cgi-display);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.cgi-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.8rem 0 0.8rem;
+  border-top: 1px solid var(--cgi-line);
+  padding-top: 0.9rem;
+}
+
+/* La main : trois fiches d'inventaire qui se retournent pour de vrai. */
 .cgi-hand {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.cgi-root .cgi-card {
+.cgi-slot { perspective: 900px; }
+.cgi-flip {
   position: relative;
+  display: grid;
+  min-height: 16.5rem;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.cgi-flip.is-shown { transform: rotateY(180deg); }
+.cgi-back,
+.cgi-card {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  border-radius: 6px;
+}
+.cgi-back {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  min-height: 13rem;
-  width: 100%;
-  padding: 0.7rem 0.55rem;
-  border-radius: 12px !important;
-  background: var(--cgi-paper) !important;
-  color: var(--cgi-ink) !important;
-  text-align: left;
-  border: 2px solid var(--cgi-gold) !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  border: 1px solid rgb(255 90 31 / 0.55);
+  background:
+    radial-gradient(circle at 50% 45%, transparent 0 28%, rgb(255 90 31 / 0.18) 28.5% 29.5%, transparent 30% 40%, rgb(255 90 31 / 0.12) 40.5% 41.5%, transparent 42%),
+    repeating-linear-gradient(135deg, rgb(242 239 233 / 0.04) 0 2px, transparent 2px 9px),
+    var(--cgi-ink);
+  color: var(--cgi-signal);
+  transition: border-color 0.2s ease, transform 0.25s ease;
 }
-.cgi-card p { margin: 0.2rem 0 0; font-size: 0.85rem; line-height: 1.4; }
-.cgi-card .cgi-row button { padding: 0.3rem 0.7rem; font-size: 0.85rem; border-color: var(--cgi-ink); }
-.cgi-card .cgi-keep { background: var(--cgi-felt) !important; color: var(--cgi-paper); }
-.cgi-symbol { font-size: 1.8rem; }
-.cgi-suit { position: absolute; top: 0.4rem; right: 0.6rem; font-size: 1.1rem; }
-.cgi-card--vue .cgi-suit, .cgi-card--navigation .cgi-suit { color: #c0392b; }
-.cgi-family { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+.cgi-back:hover { border-color: var(--cgi-signal); transform: translateY(-3px); }
+.cgi-back-year { font-family: var(--cgi-display); font-size: 1.9rem; font-style: italic; font-weight: 300; color: var(--cgi-paper); }
 
-.cgi-root .cgi-card--back {
+.cgi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transform: rotateY(180deg);
+  border: 1px solid #d9d3c7;
+  background: var(--cgi-paper);
+  padding: 0.75rem 0.7rem 0.7rem;
+  color: var(--cgi-ink);
+}
+.cgi-card-meta { display: flex; justify-content: space-between; gap: 0.3rem; font-size: 0.6rem; color: #6b665d; }
+.cgi-card--vue .cgi-card-meta span:last-child,
+.cgi-card--navigation .cgi-card-meta span:last-child { color: #c2410c; }
+.cgi-card-symbol { margin: 0.4rem 0 0; font-size: 1.7rem; line-height: 1; }
+.cgi-card-name {
+  margin: 0.2rem 0 0;
+  font-family: var(--cgi-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.05;
+}
+.cgi-card-effect { margin: 0.1rem 0 0; font-size: 0.8rem; line-height: 1.4; color: #3d3a35; }
+.cgi-card-why { color: #c2410c; font-size: 0.58rem; }
+.cgi-card-actions { display: grid; gap: 0.35rem; margin-top: auto; padding-top: 0.5rem; }
+.cgi-keep,
+.cgi-fold {
+  min-height: 2.25rem;
+  border-radius: 999px;
+  font-family: var(--cgi-mono) !important;
+  font-size: 0.62rem !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cgi-keep { border: 1px solid var(--cgi-ink); background: var(--cgi-ink); color: var(--cgi-paper) !important; }
+.cgi-keep:hover { background: var(--cgi-signal); border-color: var(--cgi-signal); color: var(--cgi-ink) !important; }
+.cgi-fold { border: 1px solid rgb(13 13 16 / 0.3); background: transparent; color: var(--cgi-ink) !important; }
+.cgi-fold:hover { border-color: var(--cgi-ink); }
+
+.cgi-actions { margin-top: 1rem; }
+
+/* Le tampon d'inventaire, comme pour un souvenir ancré. */
+.cgi-tampon {
+  margin: 0;
+  border: 1.5px solid var(--cgi-signal);
+  border-radius: 4px;
+  padding: 0.3rem 0.7rem;
+  color: var(--cgi-signal);
+  font-family: var(--cgi-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cgi-active { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.cgi-active li {
   display: grid;
-  place-items: center;
-  font-size: 3.5rem;
-  background: repeating-linear-gradient(45deg, #8e1b1b 0 10px, #6d1414 10px 20px) !important;
-  color: var(--cgi-gold) !important;
+  grid-template-columns: 3.2rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--cgi-line);
+  padding: 0.45rem 0;
+}
+.cgi-active-name { font-family: var(--cgi-display); font-size: 1.1rem; }
+
+.cgi-question {
+  margin: 1.2rem 0 0;
+  border: 1px solid var(--cgi-line);
+  border-left: 2px solid var(--cgi-signal);
+  border-radius: 6px;
+  padding: 0.9rem 1rem 1rem;
+}
+.cgi-question legend { padding: 0 0.3rem; font-family: var(--cgi-display); font-size: 1.1rem; line-height: 1.3; }
+.cgi-question legend em { color: var(--cgi-signal); }
+.cgi-question .cgi-row { margin-top: 0.6rem; }
+
+/* La roulette qui tourne pendant le tirage. */
+.cgi-roulette {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  overflow: hidden;
+  border-block: 1px solid var(--cgi-line);
+  padding: 0.6rem 0;
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  white-space: nowrap;
+}
+.cgi-roulette span {
+  font-family: var(--cgi-display);
+  font-size: 1.3rem;
+  font-style: italic;
+  animation: cgi-defile 0.35s linear infinite;
+}
+@keyframes cgi-defile {
+  from { transform: translateX(0); }
+  to { transform: translateX(-120%); }
 }
 
-.cgi-active { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
-.cgi-active li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.3rem 0.5rem; border-radius: 10px; background: #0005; }
-.cgi-combo { color: var(--cgi-paper); text-transform: none; letter-spacing: 0; }
+.cgi-details { margin-top: 1.6rem; border-top: 1px solid var(--cgi-line); padding-top: 0.9rem; }
+.cgi-details summary { cursor: pointer; color: rgb(242 239 233 / 0.7); }
+.cgi-details summary:hover { color: var(--cgi-paper); }
+.cgi-details p { color: rgb(242 239 233 / 0.75); font-size: 0.92rem; line-height: 1.55; }
+.cgi-probas { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; }
+.cgi-probas li { display: grid; grid-template-columns: 8.5rem 1fr 2.8rem; align-items: center; gap: 0.6rem; }
+.cgi-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cgi-paper) var(--p), rgb(242 239 233 / 0.15) var(--p));
+}
 
-.cgi-question { margin: 0.8rem 0 0; padding: 0.7rem; border: 1px solid var(--cgi-gold); border-radius: 14px; }
-.cgi-question legend { padding: 0 0.3rem; font-weight: 600; }
-.cgi-question button { font-size: 0.85rem; }
-
-.cgi-details { margin-top: 0.9rem; }
-.cgi-details summary { cursor: pointer; color: var(--cgi-gold); }
-.cgi-probas { list-style: none; padding: 0; display: grid; gap: 0.3rem; font-size: 0.85rem; }
-.cgi-probas li { display: grid; grid-template-columns: 9rem 1fr 3rem; gap: 0.5rem; align-items: center; }
-.cgi-bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--cgi-gold) var(--p), #fff2 var(--p)); }
-
-.cgi-foot { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; margin-top: 1rem; font-size: 0.8rem; opacity: 0.9; }
-.cgi-link { border: none !important; text-decoration: underline; padding: 0 !important; min-height: auto !important; }
+.cgi-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-top: 1.6rem;
+  border-top: 1px solid var(--cgi-line);
+  padding-top: 0.9rem;
+}
+.cgi-foot label { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.cgi-foot input { accent-color: var(--cgi-signal); }
+.cgi-link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- Roulette de l'empathie ---------- */
 
 .cgi-banner {
   position: fixed;
-  top: 1rem;
+  top: 4.6rem;
   left: 50%;
-  transform: translateX(-50%);
-  z-index: 62;
+  z-index: 45;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
   align-items: center;
+  gap: 0.5rem 1rem;
+  width: max-content;
   max-width: calc(100vw - 2rem);
-  padding: 0.6rem 1rem;
-  border-radius: 999px;
-  background: var(--cgi-felt-2);
-  border: 2px solid var(--cgi-gold);
-  box-shadow: 0 8px 30px #000a;
+  transform: translateX(-50%);
+  border: 1px solid var(--cgi-line);
+  border-left: 2px solid var(--cgi-signal);
+  border-radius: 6px;
+  background: rgb(16 16 20 / 0.94);
+  padding: 0.6rem 0.8rem 0.6rem 1rem;
+  font-family: var(--cgi-display);
+  font-size: 1.05rem;
 }
 .cgi-tunnel {
   position: fixed;
   inset: 0;
-  z-index: 59;
+  z-index: 35;
   pointer-events: none;
   background: radial-gradient(circle at 50% 50%, transparent 14vmin, #000 34vmin);
 }
@@ -269,32 +423,53 @@ html[data-cgi-ariane] #root a {
 /* ---------- Easter egg : jackpot 2046 (code Konami) ---------- */
 
 html.cgi-jackpot body::after {
-  content: "🪙 💰 🪙 💰 🪙 JACKPOT 2046 🪙 💰 🪙 💰 🪙";
+  content: "Jackpot 2046";
   position: fixed;
-  inset: 40% 0 auto;
+  inset: 38% 0 auto;
   z-index: 70;
   text-align: center;
-  font-size: clamp(1.4rem, 5vw, 3rem);
-  font-weight: 800;
-  color: #e9c46a;
-  text-shadow: 0 4px 20px #000;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(3rem, 12vw, 8rem);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--color-signal, #ff5a1f);
+  text-shadow: 0 6px 40px #000;
   animation: cgi-jackpot 2.6s ease-out forwards;
   pointer-events: none;
 }
 @keyframes cgi-jackpot {
-  0% { transform: scale(0.4); opacity: 0; }
-  20% { transform: scale(1.1); opacity: 1; }
+  0% { transform: scale(0.6); opacity: 0; letter-spacing: 0.4em; }
+  25% { transform: scale(1); opacity: 1; letter-spacing: -0.02em; }
   80% { opacity: 1; }
   100% { transform: translateY(-40px); opacity: 0; }
 }
 
-/* Téléphone : cartes empilées, dos de carte plus compact. */
+/* Écran étroit (même seuil que le musée) : le cartel occupe le bas de l'écran,
+   le jeton se range sur le bord droit, à hauteur de la sculpture, sans libellé. */
+@media not ((min-width: 768px) and (min-aspect-ratio: 6/5)) {
+  .cgi-trigger {
+    left: auto;
+    right: 0.75rem;
+    top: 34svh;
+    bottom: auto;
+    padding: 0.3rem;
+  }
+  .cgi-trigger > .cgi-etiquette { display: none; }
+  .cgi-nudge { left: auto; right: 0.75rem; top: calc(34svh + 3.6rem); bottom: auto; }
+}
+
+/* Téléphone : cartes empilées, dos de carte compact. */
 @media (max-width: 30rem) {
+  .cgi-table { padding: 1rem 1.1rem 2rem; }
   .cgi-hand { grid-template-columns: 1fr; }
-  .cgi-root .cgi-card { min-height: 0; }
-  .cgi-root .cgi-card--back { min-height: 5rem; font-size: 2.5rem; }
+  .cgi-flip { min-height: 0; }
+  .cgi-back { min-height: 5.5rem; flex-direction: row; }
+  .cgi-flip:not(.is-shown) .cgi-card { display: none; }
+  .cgi-card-actions { grid-template-columns: 1fr 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cgi-trigger--nudge { animation: none; }
+  .cgi-trigger--nudge .cgi-chip,
+  .cgi-roulette span { animation: none; }
+  .cgi-flip { transition: none; }
 }
