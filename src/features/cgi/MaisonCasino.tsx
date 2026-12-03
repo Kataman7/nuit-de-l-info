@@ -121,8 +121,12 @@ export default function MaisonCasino() {
     let k = 0
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && open) {
-        setOpen(false)
-        triggerRef.current?.focus()
+        if (panel) {
+          setPanel(null)
+        } else {
+          setOpen(false)
+          triggerRef.current?.focus()
+        }
       }
       k = e.key === KONAMI[k] ? k + 1 : e.key === KONAMI[0] ? 1 : 0
       if (k === KONAMI.length) {
@@ -135,7 +139,7 @@ export default function MaisonCasino() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, addJetons])
+  }, [open, panel, addJetons])
 
   // Roulette de l'empathie : tirage, puis compte à rebours.
   useEffect(() => {
@@ -345,7 +349,8 @@ export default function MaisonCasino() {
                 </p>
               </div>
 
-              <div className="cgi-stage">
+              <div className={`cgi-stage${panel ? ' has-panel' : ''}`}>
+                <div className="cgi-stage-main">
                 {empathie === 'spinning' ? (
                   <div className="cgi-wheel-wrap" aria-hidden="true">
                     <div className="cgi-wheel" style={{ '--n': CONTRAINTES.length } as CSSProperties}>
@@ -443,6 +448,133 @@ export default function MaisonCasino() {
                     })}
                   </ul>
                 )}
+                </div>
+                <AnimatePresence>
+                  {panel && (
+                    <m.aside
+                      key="side"
+                      className="cgi-side"
+                      aria-label={panel === 'ticket' ? 'Ticket de sortie' : 'Comment Obscura choisit'}
+                      initial={{ opacity: 0, x: 40 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 40 }}
+                      transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+                    >
+                      <div className="cgi-side-head">
+                        <p className="cgi-etiquette">{panel === 'ticket' ? 'Ticket de sortie' : 'Comment Obscura choisit'}</p>
+                        <button type="button" className="cgi-close cgi-close--small" aria-label="Fermer ce panneau" onClick={() => setPanel(null)}>
+                          ✕
+                        </button>
+                      </div>
+                    <AnimatePresence>
+                      {panel === 'ticket' && (
+                        <m.div
+                          id="cgi-ticket"
+                          key="ticket"
+                          className="cgi-pop cgi-pop--ticket"
+                          initial={{ opacity: 0, y: 40, clipPath: 'inset(100% 0 0 0)' }}
+                          animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)' }}
+                          exit={{ opacity: 0, y: 20 }}
+                          transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+                        >
+                          <div className="cgi-ticket">
+                            <p className="cgi-ticket-head">
+                              La Maison s’adapte
+                              <br />
+                              <strong>Ticket de sortie</strong>
+                            </p>
+                            <Barcode value={encodeTicket(active)} />
+                            <p className="cgi-ticket-code">{encodeTicket(active)}</p>
+                            <ul className="cgi-ticket-lines">
+                              {active.length === 0 ? (
+                                <li>Aucune carte en jeu</li>
+                              ) : (
+                                active.map((id) => (
+                                  <li key={id}>
+                                    <span>{cardById(id).name}</span>
+                                    <span>{FAMILIES[cardById(id).family].suit}</span>
+                                  </li>
+                                ))
+                              )}
+                            </ul>
+                            <p className="cgi-ticket-foot">Valable sur tout appareil · sans valeur marchande</p>
+                          </div>
+                          <div className="cgi-row cgi-ticket-actions">
+                            <button type="button" className="cgi-pill cgi-pill--signal" onClick={() => copy(ticketLink(active), 'Lien copié !')}>
+                              Copier le lien
+                            </button>
+                            <button type="button" className="cgi-pill" onClick={() => copy(encodeTicket(active), 'Code copié !')}>
+                              Copier le code
+                            </button>
+                          </div>
+                          <p className="cgi-small cgi-muted" role="status">
+                            {copied ?? 'Ouvrez ce lien sur votre téléphone : le musée s’y règle tout seul.'}
+                          </p>
+                          <form
+                            className="cgi-cashin"
+                            onSubmit={(e) => {
+                              e.preventDefault()
+                              cashIn()
+                            }}
+                          >
+                            <label htmlFor="cgi-code" className="cgi-etiquette">
+                              Vous avez un ticket ?
+                            </label>
+                            <div className="cgi-row">
+                              <input
+                                id="cgi-code"
+                                value={code}
+                                onChange={(e) => setCode(e.target.value)}
+                                placeholder="2046-1F-7"
+                                autoComplete="off"
+                                spellCheck={false}
+                              />
+                              <button type="submit" className="cgi-pill">
+                                Encaisser
+                              </button>
+                            </div>
+                          </form>
+                        </m.div>
+                      )}
+
+                      {panel === 'why' && (
+                        <m.div
+                          id="cgi-why"
+                          key="why"
+                          className="cgi-pop"
+                          initial={{ opacity: 0, y: 16 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 16 }}
+                        >
+                          <p>
+                            Obscura observe la façon de visiter (clics manqués, zoom, clavier, lecture, vitesse, réglages de l’appareil), jamais
+                            le contenu, et rien ne quitte votre navigateur. Chaque carte reçoit un score, converti en probabilités. Garder une
+                            carte lui apprend ce qui vous aide ; se coucher, ce qui ne vous sert pas.
+                          </p>
+                          <ul className="cgi-probas">
+                            {probas.map(({ id, p }) => (
+                              <li key={id}>
+                                <span>{cardById(id).name}</span>
+                                <span className="cgi-bar-p" style={{ '--p': `${Math.round(p * 100)}%` } as CSSProperties} />
+                                <span className="cgi-num">{Math.round(p * 100)} %</span>
+                              </li>
+                            ))}
+                          </ul>
+                          {active.includes('audioguide') && !audioguideAvailable() && (
+                            <p>Votre navigateur ne propose pas de synthèse vocale : l’audioguide restera muet.</p>
+                          )}
+                          <p className="cgi-row cgi-why-foot">
+                            <span className="cgi-muted">Aucun argent réel : les jetons récompensent la découverte, jamais l’accès.</span>
+                            <button type="button" className="cgi-link" onClick={reset}>
+                              Nouvelle partie
+                            </button>
+                          </p>
+                        </m.div>
+                      )}
+                    </AnimatePresence>
+                    </m.aside>
+                  )}
+                </AnimatePresence>
               </div>
 
               <footer className="cgi-rail">
@@ -511,112 +643,6 @@ export default function MaisonCasino() {
                   </button>
                 </div>
 
-                <AnimatePresence>
-                  {panel === 'ticket' && (
-                    <m.div
-                      id="cgi-ticket"
-                      key="ticket"
-                      className="cgi-pop cgi-pop--ticket"
-                      initial={{ opacity: 0, y: 40, clipPath: 'inset(100% 0 0 0)' }}
-                      animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)' }}
-                      exit={{ opacity: 0, y: 20 }}
-                      transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
-                    >
-                      <div className="cgi-ticket">
-                        <p className="cgi-ticket-head">
-                          La Maison s’adapte
-                          <br />
-                          <strong>Ticket de sortie</strong>
-                        </p>
-                        <Barcode value={encodeTicket(active)} />
-                        <p className="cgi-ticket-code">{encodeTicket(active)}</p>
-                        <ul className="cgi-ticket-lines">
-                          {active.length === 0 ? (
-                            <li>Aucune carte en jeu</li>
-                          ) : (
-                            active.map((id) => (
-                              <li key={id}>
-                                <span>{cardById(id).name}</span>
-                                <span>{FAMILIES[cardById(id).family].suit}</span>
-                              </li>
-                            ))
-                          )}
-                        </ul>
-                        <p className="cgi-ticket-foot">Valable sur tout appareil · sans valeur marchande</p>
-                      </div>
-                      <div className="cgi-row cgi-ticket-actions">
-                        <button type="button" className="cgi-pill cgi-pill--signal" onClick={() => copy(ticketLink(active), 'Lien copié !')}>
-                          Copier le lien
-                        </button>
-                        <button type="button" className="cgi-pill" onClick={() => copy(encodeTicket(active), 'Code copié !')}>
-                          Copier le code
-                        </button>
-                      </div>
-                      <p className="cgi-small cgi-muted" role="status">
-                        {copied ?? 'Ouvrez ce lien sur votre téléphone : le musée s’y règle tout seul.'}
-                      </p>
-                      <form
-                        className="cgi-cashin"
-                        onSubmit={(e) => {
-                          e.preventDefault()
-                          cashIn()
-                        }}
-                      >
-                        <label htmlFor="cgi-code" className="cgi-etiquette">
-                          Vous avez un ticket ?
-                        </label>
-                        <div className="cgi-row">
-                          <input
-                            id="cgi-code"
-                            value={code}
-                            onChange={(e) => setCode(e.target.value)}
-                            placeholder="2046-1F-7"
-                            autoComplete="off"
-                            spellCheck={false}
-                          />
-                          <button type="submit" className="cgi-pill">
-                            Encaisser
-                          </button>
-                        </div>
-                      </form>
-                    </m.div>
-                  )}
-
-                  {panel === 'why' && (
-                    <m.div
-                      id="cgi-why"
-                      key="why"
-                      className="cgi-pop"
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 16 }}
-                    >
-                      <p>
-                        Obscura observe la façon de visiter (clics manqués, zoom, clavier, lecture, vitesse, réglages de l’appareil), jamais
-                        le contenu, et rien ne quitte votre navigateur. Chaque carte reçoit un score, converti en probabilités. Garder une
-                        carte lui apprend ce qui vous aide ; se coucher, ce qui ne vous sert pas.
-                      </p>
-                      <ul className="cgi-probas">
-                        {probas.map(({ id, p }) => (
-                          <li key={id}>
-                            <span>{cardById(id).name}</span>
-                            <span className="cgi-bar-p" style={{ '--p': `${Math.round(p * 100)}%` } as CSSProperties} />
-                            <span className="cgi-num">{Math.round(p * 100)} %</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {active.includes('audioguide') && !audioguideAvailable() && (
-                        <p>Votre navigateur ne propose pas de synthèse vocale : l’audioguide restera muet.</p>
-                      )}
-                      <p className="cgi-row cgi-why-foot">
-                        <span className="cgi-muted">Aucun argent réel : les jetons récompensent la découverte, jamais l’accès.</span>
-                        <button type="button" className="cgi-link" onClick={reset}>
-                          Nouvelle partie
-                        </button>
-                      </p>
-                    </m.div>
-                  )}
-                </AnimatePresence>
               </footer>
             </m.div>
           </m.section>
