@@ -1,0 +1,31 @@
+name: Tâche
+description: Un morceau de travail pour la nuit (une personne, une à deux heures maximum)
+labels: ["tâche"]
+body:
+  - type: dropdown
+    id: piste
+    attributes:
+      label: Piste
+      options:
+        - Sujet national
+        - Défi Capgemini (Casse-site)
+        - Défi Decathlon (Caméléon)
+        - Autre défi
+        - 3D / assets
+        - Design / UI
+        - Accessibilité / éco-conception
+        - Livrables (rapport, vidéo, pitch)
+    validations:
+      required: true
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Quoi
+      description: Le résultat attendu, vérifiable (« le bouton X fait Y »).
+    validations:
+      required: true
+  - type: textarea
+    id: fini
+    attributes:
+      label: C'est fini quand
+      placeholder: "- visible sur la preview Vercel\n- marche en ?tier=low"

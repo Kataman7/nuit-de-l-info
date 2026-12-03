@@ -1,0 +1,18 @@
+node_modules/
+dist/
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+.playwright-mcp/
+/test-results/
+/playwright-report/
+# Fichiers de travail Blender (le .blend source peut être commité s'il est léger, < 20 Mo)
+*.blend1
+*.blend@

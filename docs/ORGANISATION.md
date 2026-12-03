@@ -1,0 +1,61 @@
+# Organisation de la nuit (9 personnes)
+
+## Ce qu'on sait déjà (site officiel, lu le 3 décembre)
+
+- Début **16 h 39**, fin **8 h 01**. Le sujet national est révélé au coucher du soleil, en plénière, sur tous les sites en même temps.
+- L'inscription aux défis et le dépôt des livrables ouvrent à 16 h 39. **5 défis maximum** par équipe, à choisir dans un délai fixé par les organisateurs : surveiller l'annonce.
+- Le projet doit **obligatoirement** être un site ou une application web, hébergé et accessible à distance.
+- Chaque défi a son propre jury et ses propres règles de rendu (documents, format) : lire chaque fiche choisie en entier.
+- 33 défis en 2026. Deux nous intéressent déjà :
+  - **Capgemini, « Casse-site »** : un casse-briques où les briques peuvent être le site lui-même. « Une seule règle : nous voulons casser quelque chose. » Jugé sur l'originalité, l'exécution, les mécaniques et le fun, avec une présentation de 5 minutes devant au moins 2 examinateurs.
+  - **Decathlon Digital, « Description Produit Caméléon »** : une fiche produit dont l'interface, le ton et les fonctions s'adaptent au produit (d'une paire de chaussettes à un vélo gravel Van Rysel). JSON de départ fourni (dépôt `Weamix/nuit_info_2026_decathlon_smart_description`), à intégrer « de la manière la plus naturelle possible » au sujet national. « Faites-nous rêver ! »
+- Autres défis compatibles avec notre stack, à lire à 16 h 39 : accessibilité (CGI, « All in sur l'expérience utilisateur »), éco-conception (« Débranchez le serveur ! », « GreenSkill », « EROOM »), design (« Des designs pro dans votre appli »).
+
+## Rôles proposés (à confirmer à 17 h selon le sujet)
+
+| Rôle | Nb | Responsabilités |
+|---|---|---|
+| **Intégrateur** (proposé : Dilan) | 1 | `main`, les fichiers partagés, la relecture des PR sensibles, le déploiement, l'arbitrage technique |
+| **Direction artistique** | 1 | palette, typo, langage de mouvement, cohérence entre pistes, réglages Leva, moodboard (docs/DESIGN.md) |
+| **Sujet national** | 2 | le produit principal, celui que tous les défis viennent enrichir |
+| **Casse-site (Capgemini)** | 2 | mécaniques, sensations de jeu (impact, son, tremblement), présentation de 5 min |
+| **Caméléon (Decathlon)** | 1 | fiche produit adaptative, intégrée au sujet national |
+| **3D et assets** | 1 | Blender headless, modèles IA, compression, au service de toutes les pistes |
+| **Qualité et livrables** | 1 | accessibilité, éco-conception, tests sur plusieurs machines, rapport, captures, vidéo, dépôt des livrables à l'heure |
+
+Les défis supplémentaires (accessibilité, éco-conception…) sont portés par la personne « Qualité et livrables » avec la piste concernée : ils se jouent surtout sur la qualité de ce qu'on fait déjà.
+
+## Déroulé
+
+| Heure | Quoi |
+|---|---|
+| 16 h 39 | Sujet révélé. Tout le monde lit le sujet **et** la liste des défis. |
+| 16 h 55 | Tour de table : chacun propose une idée en 1 minute. Vote. |
+| 17 h 15 | Choix du concept et des défis (5 max), inscription immédiate. Rôles confirmés. |
+| 17 h 30 | Direction artistique fixée en 15 min (2 références de docs/DESIGN.md, palette, typo). Découpage en issues. |
+| 17 h 45 → 21 h | **Sprint 1 : tout le parcours de bout en bout**, même moche. Déployé. |
+| 21 h | Point d'étape, 10 min : démo de `main` en production. |
+| 21 h → 1 h | **Sprint 2 : les fonctionnalités, la 3D, les assets.** Point à 23 h. |
+| 1 h | Point d'étape. Plus aucune nouvelle grosse idée après ce point. |
+| 1 h → 5 h | **Sprint 3 : finitions** (sensations, transitions, son), performance (docs/PERF.md), accessibilité. Point à 3 h. |
+| 5 h | **Gel des fonctionnalités** : seulement des corrections. |
+| 5 h → 6 h 30 | Livrables de chaque défi, tests sur 3 ordinateurs et 1 téléphone, Lighthouse et EcoIndex. |
+| 6 h 30 | **Gel du code.** Dernier déploiement vérifié à la main. |
+| 7 h → 7 h 45 | Dépôt des livrables sur le site, **sans attendre la dernière minute**. |
+| 8 h 01 | Fin. |
+
+Pauses : chacun prend au moins une vraie pause de 30 minutes entre 1 h et 5 h, en décalé, pour qu'aucune piste ne reste vide.
+
+## Communication
+
+- Un salon par piste, plus un salon `#general` pour les annonces (fichiers partagés, fusions importantes, points d'étape).
+- On annonce **avant** de toucher un fichier partagé (`App.tsx`, `src/components/`, `src/lib/`, `package.json`).
+- Bloqué depuis plus de 20 minutes : on le dit. C'est la règle qui sauve le plus de temps.
+
+## Livrables (checklist commune, complétée par la fiche de chaque défi)
+
+- [ ] URL publique qui marche sur un ordinateur inconnu et sur un téléphone
+- [ ] Lien du dépôt GitHub, README à jour (équipe, concept, lancement, crédits des assets)
+- [ ] Pour chaque défi : le format exact demandé (rapport, vidéo, captures, formulaire)
+- [ ] Crédits et licences des modèles, sons et images (docs/ASSETS-3D.md)
+- [ ] Mode sobre démontrable (`?tier=low`) pour les défis d'éco-conception et d'accessibilité
