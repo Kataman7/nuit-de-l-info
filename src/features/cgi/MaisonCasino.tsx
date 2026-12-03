@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from 'motion/react'
 import { CARDS, FAMILIES, cardById, type CardId } from './cards'
@@ -8,7 +8,11 @@ import { audioguideAvailable } from './effects'
 import { onSignals, readSignals, startSignals } from './signals'
 import { play, setMuted } from './sound'
 import { useMaison } from './store'
+import { useQuality } from '../../lib/quality'
 import './cgi.css'
+
+// La scène 3D (three + R3F, déjà utilisés par le musée) n'est chargée qu'à l'ouverture de la salle.
+const Salle3D = lazy(() => import('./Salle3D'))
 
 // « La Maison s'adapte toujours » — défi CGI, Nuit de l'Info 2026.
 // Obscura, l'IA qui a projeté le visiteur en 2046, tient ici la table : elle lui distribue
@@ -42,6 +46,8 @@ export default function MaisonCasino() {
   const nudged = useRef<Set<CardId>>(new Set())
 
   const { jetons, hand, revealed, active, message, combo, prefs } = useMaison()
+  const tier = useQuality((s) => s.tier)
+  const paused = useQuality((s) => s.paused)
   const { deal, reveal, keep, fold, drop, addJetons, say, reset } = useMaison.getState()
 
   // Capteurs + suggestion spontanée d'Obscura quand une carte devient vraiment pertinente.
@@ -236,10 +242,22 @@ export default function MaisonCasino() {
             exit={{ opacity: 0, scale: 1.04 }}
             transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <div className="cgi-floor" aria-hidden="true" />
-            <div className="cgi-scan" aria-hidden="true" />
+            {/* La salle en 3D, derrière l'interface ; en qualité basse, seul le fond peint reste. */}
+            {tier !== 'low' && (
+              <div className="cgi-3d-wrap" aria-hidden="true">
+                <Suspense fallback={null}>
+                  <Salle3D jetons={jetons} spinning={empathie === 'spinning'} paused={paused} tier={tier} />
+                </Suspense>
+              </div>
+            )}
 
-            <div className="cgi-shell">
+            {/* L'interface apparaît pendant que la caméra finit de plonger vers la table. */}
+            <m.div
+              className="cgi-shell"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: tier === 'low' || paused ? 0 : 1.3, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+            >
               <header className="cgi-hud">
                 <p className="cgi-etiquette">
                   <span className="cgi-live" aria-hidden="true" /> Table 07 · Salle des jeux 2046
@@ -493,7 +511,7 @@ export default function MaisonCasino() {
                   </footer>
                 </aside>
               </div>
-            </div>
+            </m.div>
           </m.section>
         )}
       </AnimatePresence>
