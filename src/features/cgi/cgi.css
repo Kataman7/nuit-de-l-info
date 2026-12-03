@@ -1,0 +1,300 @@
+/* ---------- Les cartes en jeu : adaptations appliquées à tout le musée (#root) ---------- */
+
+html[data-cgi-texte] {
+  font-size: 125%;
+}
+
+html[data-cgi-facile] #root {
+  font-family: Verdana, Tahoma, "Segoe UI", sans-serif;
+  letter-spacing: 0.06em;
+  word-spacing: 0.16em;
+  line-height: 1.8;
+}
+
+/* Les filtres se combinent : chaque carte remplit sa propre variable. */
+#root {
+  filter: var(--cgi-f-contraste,) var(--cgi-f-lumiere,);
+}
+html[data-cgi-contraste] #root {
+  --cgi-f-contraste: contrast(1.45) saturate(1.2);
+}
+html[data-cgi-lumiere] #root {
+  --cgi-f-lumiere: invert(1) hue-rotate(180deg);
+}
+/* Les images et la 3D gardent leurs vraies couleurs en pleine lumière. */
+html[data-cgi-lumiere] #root :is(img, video, canvas, picture) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html[data-cgi-calme] #root canvas {
+  opacity: 0.35;
+}
+
+html[data-cgi-portes] #root :is(a, button, [role="button"], input, select, summary, label) {
+  min-height: 48px;
+  min-width: 48px;
+  padding-block: 0.4em;
+}
+html[data-cgi-portes],
+html[data-cgi-portes] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 2l26 14-11 3-5 11z' fill='%23111' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 4 2, auto !important;
+}
+
+html[data-cgi-ariane] :focus-visible {
+  outline: 4px solid #ffd400 !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 8px #000 !important;
+}
+html[data-cgi-ariane] #root a {
+  text-decoration: underline !important;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- La table de la Maison ---------- */
+
+.cgi-root {
+  --cgi-felt: #0f3d2e;
+  --cgi-felt-2: #0a2b20;
+  --cgi-gold: #e9c46a;
+  --cgi-paper: var(--color-paper, #f2efe9);
+  --cgi-ink: var(--color-ink, #0d0d10);
+  --cgi-signal: var(--color-signal, #ff5a1f);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--cgi-paper);
+}
+
+.cgi-root button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--cgi-gold) 70%, transparent);
+  background: transparent;
+  color: inherit;
+  padding: 0.45rem 0.9rem;
+  min-height: 44px;
+}
+.cgi-root button:hover {
+  background: color-mix(in srgb, var(--cgi-gold) 15%, transparent);
+}
+.cgi-root button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cgi-root :focus-visible {
+  outline: 3px solid var(--cgi-gold);
+  outline-offset: 3px;
+}
+
+.cgi-trigger {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--cgi-felt) !important;
+  box-shadow: 0 8px 30px #0008;
+  font-weight: 600;
+}
+.cgi-trigger--nudge {
+  animation: cgi-pulse 1.6s ease-in-out infinite;
+}
+@keyframes cgi-pulse {
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--cgi-gold) 35%, transparent); }
+}
+
+.cgi-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.3rem;
+  border-radius: 50%;
+  background: var(--cgi-signal);
+  color: #fff;
+  font-size: 0.85rem;
+  border: 3px dashed #fff;
+}
+
+.cgi-nudge {
+  position: fixed;
+  right: 1rem;
+  bottom: 5rem;
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: var(--cgi-felt-2);
+  border: 1px solid var(--cgi-gold);
+  box-shadow: 0 8px 30px #0008;
+}
+
+.cgi-table {
+  position: fixed;
+  right: 1rem;
+  bottom: 5rem;
+  z-index: 61;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 7rem);
+  overflow: auto;
+  padding: 1.1rem 1.2rem;
+  border-radius: 20px;
+  background: radial-gradient(120% 90% at 50% 0%, var(--cgi-felt), var(--cgi-felt-2));
+  border: 2px solid var(--cgi-gold);
+  box-shadow: 0 20px 60px #000a;
+}
+.cgi-table h2,
+.cgi-table h3 {
+  margin: 0.9rem 0 0.5rem;
+  color: var(--cgi-gold);
+  font-weight: 650;
+}
+.cgi-table h2 { margin-top: 0; font-size: 1.35rem; }
+.cgi-table h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.cgi-head { display: flex; justify-content: space-between; align-items: center; }
+.cgi-close { border: none !important; }
+
+.cgi-croupier {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.7rem;
+  border-radius: 14px;
+  background: #0006;
+}
+.cgi-croupier p { margin: 0; line-height: 1.5; }
+.cgi-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--cgi-paper);
+  font-size: 1.5rem;
+}
+
+.cgi-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.cgi-primary { background: var(--cgi-signal) !important; border-color: var(--cgi-signal) !important; color: #fff; font-weight: 600; }
+.cgi-muted { opacity: 0.8; font-size: 0.95rem; }
+
+.cgi-hand {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.cgi-root .cgi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 13rem;
+  width: 100%;
+  padding: 0.7rem 0.55rem;
+  border-radius: 12px !important;
+  background: var(--cgi-paper) !important;
+  color: var(--cgi-ink) !important;
+  text-align: left;
+  border: 2px solid var(--cgi-gold) !important;
+}
+.cgi-card p { margin: 0.2rem 0 0; font-size: 0.85rem; line-height: 1.4; }
+.cgi-card .cgi-row button { padding: 0.3rem 0.7rem; font-size: 0.85rem; border-color: var(--cgi-ink); }
+.cgi-card .cgi-keep { background: var(--cgi-felt) !important; color: var(--cgi-paper); }
+.cgi-symbol { font-size: 1.8rem; }
+.cgi-suit { position: absolute; top: 0.4rem; right: 0.6rem; font-size: 1.1rem; }
+.cgi-card--vue .cgi-suit, .cgi-card--navigation .cgi-suit { color: #c0392b; }
+.cgi-family { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+
+.cgi-root .cgi-card--back {
+  display: grid;
+  place-items: center;
+  font-size: 3.5rem;
+  background: repeating-linear-gradient(45deg, #8e1b1b 0 10px, #6d1414 10px 20px) !important;
+  color: var(--cgi-gold) !important;
+}
+
+.cgi-active { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.cgi-active li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.3rem 0.5rem; border-radius: 10px; background: #0005; }
+.cgi-combo { color: var(--cgi-paper); text-transform: none; letter-spacing: 0; }
+
+.cgi-question { margin: 0.8rem 0 0; padding: 0.7rem; border: 1px solid var(--cgi-gold); border-radius: 14px; }
+.cgi-question legend { padding: 0 0.3rem; font-weight: 600; }
+.cgi-question button { font-size: 0.85rem; }
+
+.cgi-details { margin-top: 0.9rem; }
+.cgi-details summary { cursor: pointer; color: var(--cgi-gold); }
+.cgi-probas { list-style: none; padding: 0; display: grid; gap: 0.3rem; font-size: 0.85rem; }
+.cgi-probas li { display: grid; grid-template-columns: 9rem 1fr 3rem; gap: 0.5rem; align-items: center; }
+.cgi-bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--cgi-gold) var(--p), #fff2 var(--p)); }
+
+.cgi-foot { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: space-between; margin-top: 1rem; font-size: 0.8rem; opacity: 0.9; }
+.cgi-link { border: none !important; text-decoration: underline; padding: 0 !important; min-height: auto !important; }
+
+/* ---------- Roulette de l'empathie ---------- */
+
+.cgi-banner {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 62;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--cgi-felt-2);
+  border: 2px solid var(--cgi-gold);
+  box-shadow: 0 8px 30px #000a;
+}
+.cgi-tunnel {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 14vmin, #000 34vmin);
+}
+
+/* ---------- Easter egg : jackpot 2046 (code Konami) ---------- */
+
+html.cgi-jackpot body::after {
+  content: "🪙 💰 🪙 💰 🪙 JACKPOT 2046 🪙 💰 🪙 💰 🪙";
+  position: fixed;
+  inset: 40% 0 auto;
+  z-index: 70;
+  text-align: center;
+  font-size: clamp(1.4rem, 5vw, 3rem);
+  font-weight: 800;
+  color: #e9c46a;
+  text-shadow: 0 4px 20px #000;
+  animation: cgi-jackpot 2.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes cgi-jackpot {
+  0% { transform: scale(0.4); opacity: 0; }
+  20% { transform: scale(1.1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(-40px); opacity: 0; }
+}
+
+/* Téléphone : cartes empilées, dos de carte plus compact. */
+@media (max-width: 30rem) {
+  .cgi-hand { grid-template-columns: 1fr; }
+  .cgi-root .cgi-card { min-height: 0; }
+  .cgi-root .cgi-card--back { min-height: 5rem; font-size: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cgi-trigger--nudge { animation: none; }
+}

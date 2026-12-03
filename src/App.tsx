@@ -7,6 +7,8 @@ import { isTouch, prefersReducedMotion, useQuality } from './lib/quality'
 
 // Le code three.js est dans un chunk séparé, chargé après le texte : la page s'affiche tout de suite.
 const Hero3D = lazy(() => import('./scenes/Hero3D'))
+// Défi CGI : la table de la Maison (adaptations d'accessibilité distribuées par un croupier IA), chargée en différé.
+const MaisonCasino = lazy(() => import('./features/cgi/MaisonCasino'))
 
 export default function App() {
   const tier = useQuality((s) => s.tier)
@@ -65,6 +67,11 @@ export default function App() {
           Qualité actuelle : <strong>{tier}</strong>. Force un niveau avec <code>?tier=low</code>, <code>?tier=medium</code> ou <code>?tier=high</code>.
         </p>
       </section>
+      <ErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <MaisonCasino />
+        </Suspense>
+      </ErrorBoundary>
     </main>
     </MotionConfig>
     </LazyMotion>
