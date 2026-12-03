@@ -100,8 +100,8 @@ const RULES = [
 
   // --- React / three.js / React Three Fiber ---
   R('r3f-alloc-frame', ['js'], 'high', 'Mémoire (GC)', 'frame', /\bnew\s+(THREE\.)?(Vector[234]|Quaternion|Matrix[34]|Euler|Color|Box3|Sphere|Ray|Raycaster|Plane|Object3D|Clock|Frustum)\s*\(/, 'allocation à chaque image : ramasse-miettes et saccades', 'react-three'),
-  R('r3f-setstate-frame', ['js'], 'high', 'CPU', 'frame', /\bset[A-Z]\w*\s*\(|\.setState\s*\(/, 'setState à chaque image : re-rendu React 60 fois par seconde', 'react-three'),
-  R('r3f-resource-in-render', ['js'], 'medium', 'Mémoire/GPU', 'any', /\bnew\s+(THREE\.)?\w*(Geometry|Material|Texture|TextureLoader|GLTFLoader|WebGLRenderTarget)\s*\(/, 'géométrie/matériau/texture créé dans un composant : recréé à chaque rendu, jamais libéré', 'react-three', { needsIndent: true, unless: /useMemo|useLoader|useTexture|useGLTF|useState\s*\(\s*\(\)/ }),
+  R('r3f-setstate-frame', ['js'], 'high', 'CPU', 'frame', /(?<![\w.])set[A-Z]\w*\s*\(|\.setState\s*\(/, 'setState à chaque image : re-rendu React 60 fois par seconde', 'react-three'),
+  R('r3f-resource-in-render', ['js'], 'medium', 'Mémoire/GPU', 'any', /\bnew\s+(THREE\.)?\w*(Geometry|Material|Texture|TextureLoader|GLTFLoader|WebGLRenderTarget)\s*\(/, 'géométrie/matériau/texture créé dans un composant : recréé à chaque rendu, jamais libéré', 'react-three', { needsIndent: true, inComponent: true, unless: /useMemo|useLoader|useTexture|useGLTF|useState\s*\(\s*\(\)/ }),
   R('r3f-resource-frame', ['js'], 'high', 'Mémoire/GPU', 'frame', /\bnew\s+(THREE\.)?\w*(Geometry|Material|Texture)\s*\(/, 'ressource GPU créée à chaque image', 'react-three'),
 
   // --- Python ---
@@ -194,6 +194,36 @@ const HEAD_LOOP = /\b(for|while|foreach)\s*\(|\bdo\s*\{|\bfor\s+await\s*\(/;
 const HEAD_ITER = /\.(forEach|map|flatMap|filter|reduce|reduceRight|some|every|find|findIndex|Select|Where|ForEach)\s*\(|\barray_map\s*\(|\barray_filter\s*\(/;
 const HEAD_FRAME = /\buseFrame\s*\(|\brequestAnimationFrame\s*\(|\bsetAnimationLoop\s*\(|\bonBeforeRender\b|\bgsap\.ticker\.add\s*\(|\bticker\.add\s*\(/;
 
+// Callback d'itération : seulement l'intérieur de ses parenthèses (« a.filter(…).sort() » n'est pas un tri dans une boucle).
+function iterBody(line, idx, kind) {
+  const open = line.indexOf('(', idx);
+  if (open === -1) return '';
+  if (kind !== 'iter') return line.slice(open + 1);
+  let d = 0;
+  for (let i = open; i < line.length; i++) {
+    if (line[i] === '(') d++;
+    else if (line[i] === ')' && --d === 0) return line.slice(open + 1, i);
+  }
+  return line.slice(open + 1);
+}
+
+// Remonte jusqu'à la déclaration englobante la plus proche : vrai seulement pour le corps d'un composant
+// (nom en majuscule). Faux dans un useMemo, useState(() => …), useRef, ou une fonction utilitaire (nom en minuscule).
+const DECL = /\b(useMemo\s*\(|useCallback\s*\(|useRef\s*\(|useState\s*\(\s*\(\)\s*=>)|\bfunction\s+(\w+)|\b(?:const|let)\s+(\w+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*(?::[^=]+)?=>/;
+function inComponentBody(code, i) {
+  for (let k = i, n = 0; k >= 0 && n < 80; k--, n++) {
+    const m = DECL.exec(code[k]);
+    if (!m) continue;
+    // déclaration ouverte et refermée sur la même ligne : elle n'englobe pas la ligne i
+    let d = 0;
+    for (const ch of code[k].slice(m.index)) d += ch === '(' || ch === '{' ? 1 : ch === ')' || ch === '}' ? -1 : 0;
+    if (k < i && d <= 0) continue;
+    if (m[1]) return false;
+    return /^[A-Z]/.test(m[2] || m[3]);
+  }
+  return false;
+}
+
 function contextsBrace(code) {
   // Pour chaque ligne : { stack: Set de types actifs, head: type ouvert sur cette ligne, tail: texte après l'en-tête }
   const res = [];
@@ -209,7 +239,7 @@ function contextsBrace(code) {
     }
     const inherited = pending && pending.ttl > 0 && !head ? pending.kind : null;
     // body : ce qui suit l'en-tête sur la même ligne (ex. « b.includes(x) » dans « a.filter((x) => b.includes(x)) »)
-    res.push({ active, head, tail: head ? line.slice(headIdx) : '', body: head ? line.slice(headIdx + headLen) : '', inherited });
+    res.push({ active, head, tail: head ? line.slice(headIdx) : '', body: head ? iterBody(line, headIdx, head) : '', inherited });
     if (head) pending = { kind: head, ttl: 2, opened: false };
     for (let i = 0; i < line.length; i++) {
       const c = line[i];
@@ -308,6 +338,7 @@ for (const f of files) {
       if (rule.unless && rule.unless.test(raw[i])) continue;
       if (rule.unlessCode && rule.unlessCode.test(code[i])) continue;
       if (rule.needsIndent && !/^\s+/.test(raw[i])) continue;
+      if (rule.inComponent && !inComponentBody(code, i)) continue;
       if (!code[i].trim()) continue;
       findings.push({ sev: rule.sev, id: rule.id, res: rule.res, file: rel, line: i + 1, msg: rule.msg, snippet: raw[i].trim().slice(0, 90) });
       refs.add(rule.ref);

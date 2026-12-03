@@ -85,7 +85,35 @@ Hypothèses (énergie par token, puissance d'un cœur, PUE) : [../references/mes
 - Repérage : 12 fichiers de production en 40 ms, **0 alerte** (et 0 avec les tests, `--all`).
 - Lecture ciblée des seuls fichiers « chauds », ceux qui tournent à chaque image : `Stage.tsx`, `DemoScene.tsx`, `Pebbles.tsx`, `Effects.tsx`. Aucune allocation ni `setState` dans `useFrame`, rendu à la demande en `low` ou en pause et arrêté hors écran, ombre de contact calculée une seule fois hors qualité haute, billes en un seul `InstancedMesh`, physique et effets chargés à part. **Rien à corriger** : le starter applique déjà `docs/PERF.md`.
 - Coût de cette vérification : 3 100 tokens de sortie et 8 400 d'entrée, mais **1,3 million de tokens relus en cache**, parce qu'elle a tourné à la fin d'une longue conversation. Soit environ 6 Wh (scénario médian), dont 90 % pour relire le contexte. Dans une session neuve, ce poste disparaît presque.
-- Ce qu'on en retient : quand le code est déjà sobre, le skill le dit sans inventer de problème. À relancer avec `/greenskill-analyser --changed` sur le code du sujet national, une fois qu'il sera écrit.
+- Ce qu'on en retient : quand le code est déjà sobre, le skill le dit sans inventer de problème.
+
+## 7. Sur le musée de l'équipe (`main` du 3 décembre au soir, e11b682)
+
+Le musée (33 fichiers dans `src/features/musee/`) est arrivé dans la soirée. Le skill est passé dessus.
+
+**Le détecteur s'est d'abord trompé, et on l'a corrigé.** Premier passage : 43 alertes, dont 8 « graves ». En les lisant, on a trouvé 3 erreurs du détecteur :
+
+| Fausse alerte | Cause | Correction |
+|---|---|---|
+| `scale.setScalar(…)`, `quaternion.setFromAxisAngle(…)` pris pour un `setState` React | la règle cherchait tout `set` + majuscule | elle ignore les méthodes d'objet (`.setX(…)`) |
+| `filter(…).sort(…)` pris pour un tri dans une boucle | tout le reste de la ligne passait pour l'intérieur du callback | seul ce qui est entre les parenthèses du callback compte |
+| matériaux créés dans un `useMemo` sur plusieurs lignes, ou dans une fonction utilitaire | le test ne regardait que la ligne courante | il remonte jusqu'à la déclaration qui englobe la ligne : seul le corps d'un composant compte |
+
+Chaque cas est devenu un test (`tests/fixtures/ok-musee.tsx`) : l'ancien détecteur y lève 5 alertes, le nouveau aucune. Les 29 cas attendus sont toujours trouvés. Sur le musée, on passe de **43 alertes à 6**.
+
+**Les 6 restantes, lues une par une :**
+
+| Alerte | Décision |
+|---|---|
+| `Exhibit.tsx:122` `setCharge(true)` dans `useFrame` | écartée : protégée par `!charge`, elle ne s'exécute qu'une fois |
+| `Portiques.tsx:49, 53` recherches dans une boucle | écartées : listes courtes, construites une seule fois |
+| `sculptures.tsx:488` `useLayoutEffect` sans dépendances | pas rentable : 8 instances redessinées, et les rendus sont rares |
+| `Musee.tsx:42` minuterie de 200 ms | voulue : l'horloge des souvenirs, nettoyée au démontage |
+| `Planche.tsx:22` `<Canvas>` sans `frameloop` | écartée : page de réglage (`?planche`), pas la page publique |
+
+**Trouvé en lisant, invisible pour le script** : dans `sculptures.tsx`, la fonction `dessiner`, appelée depuis `useFrame`, créait un `new Vector3(…)` par nœud allumé et **par image**, alors que `docs/PERF.md` demande zéro allocation dans `useFrame`. Correctif de 2 lignes : un seul vecteur réutilisé, mêmes matrices au bit près (20 000 entrées comparées). `npm run build` et les 63 tests passent. Proposé dans une PR à part ([#29](https://github.com/amazing-source/nuit-de-l-info/pull/29)), pour que l'équipe du musée la relise.
+
+Le gain est petit, environ 480 objets par seconde en moins pour le ramasse-miettes, et on ne l'a pas chiffré en énergie : trop petit pour être mesuré proprement. Ce passage montre deux choses. Le détecteur s'améliore sur du vrai code. Et le modèle trouve ce que le script ne voit pas, d'une fonction à l'autre.
 
 ## Ce que la démo montre, et ce qu'elle ne montre pas
 
