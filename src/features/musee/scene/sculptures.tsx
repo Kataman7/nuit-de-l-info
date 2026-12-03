@@ -476,12 +476,13 @@ function Neurones({ body, accent, live }: SculptureProps) {
     return { noeuds, liens, actifs }
   }, [])
   const matrix = useMemo(() => new Matrix4(), [])
+  const echelle = useMemo(() => new Vector3(), [])
   const dessiner = (t: number) => {
     const mesh = eveilles.current
     if (!mesh) return
     actifs.forEach(({ p, size, phase }, i) => {
       const pulse = 1 + 0.5 * Math.pow(Math.max(0, Math.sin(t * 1.7 + phase)), 6)
-      mesh.setMatrixAt(i, matrix.compose(p, IDENTITY, new Vector3(size * pulse, size * pulse, size * pulse)))
+      mesh.setMatrixAt(i, matrix.compose(p, IDENTITY, echelle.setScalar(size * pulse)))
     })
     mesh.instanceMatrix.needsUpdate = true
   }
