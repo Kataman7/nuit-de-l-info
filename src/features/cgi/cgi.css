@@ -193,7 +193,7 @@ html[data-cgi-ariane] #root a {
 .cgi-nudge-text { margin: 0; font-family: var(--cgi-display); font-size: 1.15rem; line-height: 1.3; }
 .cgi-nudge-text em { font-style: italic; color: var(--cgi-signal); }
 
-/* ---------- La salle : un seul écran, la 3D en fond, l'interface réduite à l'essentiel ---------- */
+/* ---------- La salle : un seul écran, la 3D en fond, l'interface comme le mobilier de la table ---------- */
 
 .cgi-table {
   position: fixed;
@@ -216,7 +216,7 @@ html[data-cgi-ariane] #root a {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(11 4 5 / 0.7), transparent 22%, transparent 70%, rgb(11 4 5 / 0.75));
+  background: linear-gradient(180deg, rgb(11 4 5 / 0.75), transparent 24%, transparent 68%, rgb(11 4 5 / 0.7));
 }
 
 .cgi-shell {
@@ -226,18 +226,19 @@ html[data-cgi-ariane] #root a {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 0.8rem;
   height: 100%;
-  max-width: 72rem;
+  max-width: 74rem;
   margin: 0 auto;
   padding: 0.9rem 1.25rem 1rem;
 }
 
-/* Barre du haut : titre, jetons, fermer. */
-.cgi-hud { display: flex; align-items: center; gap: 1rem; }
+/* ---- Fronton : plaque de laiton gravée, pile de jetons, bouton rond ---- */
+.cgi-hud { display: flex; align-items: center; gap: 1.2rem; }
+.cgi-plaque { margin-right: auto; }
+.cgi-plaque .cgi-etiquette { color: rgb(233 196 106 / 0.75); font-size: 0.6rem; letter-spacing: 0.32em; }
 .cgi-title {
-  margin: 0;
-  margin-right: auto;
+  margin: 0.1rem 0 0;
   font-family: var(--cgi-display);
-  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
   font-weight: 300;
   line-height: 1;
   outline: none;
@@ -255,51 +256,80 @@ html[data-cgi-ariane] #root a {
   0%, 100% { background-position: 100% 0; }
   50% { background-position: 0 0; }
 }
-.cgi-bank {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  font-family: var(--cgi-display);
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums;
+.cgi-bank { display: inline-flex; align-items: center; gap: 0.6rem; margin: 0; }
+.cgi-bank-pile { position: relative; width: 1.9rem; height: 1.6rem; }
+.cgi-bank-pile span {
+  position: absolute;
+  left: 0;
+  width: 1.9rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: repeating-linear-gradient(90deg, #b3121c 0 5px, #f6efe0 5px 7px);
+  box-shadow: 0 2px 0 #5a0a10;
 }
-.cgi-chip--small { width: 1.6rem; height: 1.6rem; }
+.cgi-bank-pile span:nth-child(1) { bottom: 0; }
+.cgi-bank-pile span:nth-child(2) { bottom: 0.32rem; background: repeating-linear-gradient(90deg, #151214 0 5px, #d6a84a 5px 7px); box-shadow: 0 2px 0 #000; }
+.cgi-bank-pile span:nth-child(3) { bottom: 0.64rem; background: repeating-linear-gradient(90deg, #d6a84a 0 5px, #fff4d6 5px 7px); box-shadow: 0 2px 0 #7a5a1a; }
+.cgi-bank-num {
+  font-family: var(--cgi-display);
+  font-size: 1.7rem;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fbf6ea;
+}
+.cgi-close {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid rgb(233 196 106 / 0.6);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(255 236 180 / 0.25), rgb(20 8 9 / 0.8) 60%);
+  color: var(--cgi-or) !important;
+  font-size: 0.95rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.cgi-close:hover { transform: rotate(90deg); box-shadow: 0 0 18px rgb(233 196 106 / 0.45); }
 
-/* Obscura : une seule ligne, avec son œil doré. */
-.cgi-dealer { display: flex; align-items: center; justify-content: center; gap: 0.8rem; }
+/* ---- Obscura : son nom gravé, sa réplique entre guillemets ---- */
+.cgi-dealer { display: flex; align-items: center; justify-content: center; gap: 0.9rem; }
 .cgi-orb {
   flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fff 0 10%, var(--cgi-or) 40%, #5a3500 100%);
-  box-shadow: 0 0 14px var(--cgi-or), 0 0 30px rgb(233 196 106 / 0.45);
+  box-shadow: 0 0 0 3px rgb(20 8 9 / 0.8), 0 0 0 4px rgb(233 196 106 / 0.5), 0 0 26px rgb(233 196 106 / 0.6);
   animation: cgi-breathe 2.6s ease-in-out infinite;
 }
 @keyframes cgi-breathe {
-  50% { box-shadow: 0 0 6px var(--cgi-or), 0 0 16px rgb(233 196 106 / 0.3); }
+  50% { box-shadow: 0 0 0 3px rgb(20 8 9 / 0.8), 0 0 0 4px rgb(233 196 106 / 0.3), 0 0 10px rgb(233 196 106 / 0.3); }
 }
 .cgi-obscura-text {
+  display: grid;
+  gap: 0.15rem;
   max-width: 46rem;
   margin: 0;
-  border-radius: 999px;
-  background: rgb(14 5 6 / 0.6);
-  backdrop-filter: blur(4px);
-  padding: 0.5rem 1.1rem;
-  font-family: var(--cgi-display);
-  font-size: 1.05rem;
-  font-style: italic;
-  line-height: 1.35;
   text-align: center;
 }
+.cgi-obscura-name { color: rgb(233 196 106 / 0.8); font-size: 0.58rem; letter-spacing: 0.32em; }
+.cgi-quote {
+  font-family: var(--cgi-display);
+  font-size: 1.08rem;
+  font-style: italic;
+  line-height: 1.35;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.9);
+}
+.cgi-quote::before { content: "« "; color: var(--cgi-or); }
+.cgi-quote::after { content: " »"; color: var(--cgi-or); }
 
-/* Le centre de la scène : la main posée sur le tapis 3D. */
+/* ---- La main : de vraies cartes à jouer, en éventail sur le tapis ---- */
 .cgi-stage { display: grid; place-items: center; min-height: 0; }
 .cgi-hand {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 15rem));
-  gap: 1.2rem;
+  grid-template-columns: repeat(3, minmax(0, 14.5rem));
+  gap: 1.1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -310,10 +340,11 @@ html[data-cgi-ariane] #root a {
   transform: rotateX(calc((var(--my, 0.5) - 0.5) * -16deg)) rotateY(calc((var(--mx, 0.5) - 0.5) * 18deg));
   transition: transform 0.18s ease-out;
 }
+.cgi-slot:hover .cgi-tilt { transform: translateY(-10px) rotateX(calc((var(--my, 0.5) - 0.5) * -16deg)) rotateY(calc((var(--mx, 0.5) - 0.5) * 18deg)); }
 .cgi-flip {
   position: relative;
   display: grid;
-  height: min(19rem, 52vh);
+  height: min(20rem, 52vh);
   transform-style: preserve-3d;
   transition: transform 0.75s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
@@ -322,31 +353,42 @@ html[data-cgi-ariane] #root a {
 .cgi-card {
   grid-area: 1 / 1;
   backface-visibility: hidden;
-  border-radius: 0.8rem;
+  border-radius: 0.9rem;
 }
+
+/* Dos : bordeaux, treillis doré, médaillon art déco. */
 .cgi-back {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 1rem;
   border: 1px solid #f3e7cc;
   background:
-    radial-gradient(circle at 50% 46%, rgb(255 210 122 / 0.3), transparent 50%),
-    repeating-linear-gradient(45deg, rgb(233 196 106 / 0.28) 0 1px, transparent 1px 11px),
-    repeating-linear-gradient(-45deg, rgb(233 196 106 / 0.28) 0 1px, transparent 1px 11px),
+    radial-gradient(circle at 50% 45%, rgb(255 210 122 / 0.28), transparent 45%),
+    repeating-linear-gradient(45deg, rgb(233 196 106 / 0.26) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(-45deg, rgb(233 196 106 / 0.26) 0 1px, transparent 1px 12px),
     #7a0d14;
-  box-shadow: inset 0 0 0 6px #f3e7cc, inset 0 0 0 8px var(--cgi-or), 0 18px 30px rgb(0 0 0 / 0.5);
-  color: var(--cgi-or);
-  transition: box-shadow 0.2s ease, transform 0.25s ease;
+  box-shadow: inset 0 0 0 7px #f3e7cc, inset 0 0 0 9px var(--cgi-or), inset 0 0 0 13px #7a0d14, inset 0 0 0 14px rgb(233 196 106 / 0.6), 0 20px 34px rgb(0 0 0 / 0.55);
+  transition: box-shadow 0.25s ease;
 }
-.cgi-back:hover {
-  transform: translateY(-6px);
-  box-shadow: inset 0 0 0 6px #f3e7cc, inset 0 0 0 8px var(--cgi-or), 0 24px 40px rgb(0 0 0 / 0.6), 0 0 30px rgb(233 196 106 / 0.45);
+.cgi-back:hover { box-shadow: inset 0 0 0 7px #f3e7cc, inset 0 0 0 9px var(--cgi-or), inset 0 0 0 13px #7a0d14, inset 0 0 0 14px var(--cgi-or), 0 26px 44px rgb(0 0 0 / 0.6), 0 0 34px rgb(233 196 106 / 0.45); }
+.cgi-back-medal {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  transform: rotate(45deg);
+  border: 1px solid var(--cgi-or);
+  background: radial-gradient(circle, #8e1018, #5a0a10);
+  box-shadow: 0 0 0 4px #7a0d14, 0 0 0 5px rgb(233 196 106 / 0.6), 0 0 24px rgb(233 196 106 / 0.3);
 }
-.cgi-back-suit { font-size: 2rem; line-height: 1; text-shadow: 0 0 14px rgb(233 196 106 / 0.8); }
-.cgi-back-year { font-family: var(--cgi-display); font-size: 2rem; font-style: italic; font-weight: 300; color: #f3e7cc; }
+.cgi-back-medal > span { transform: rotate(-45deg); grid-area: 1 / 1; }
+.cgi-back-suit { margin-top: -2.1rem; font-size: 0.9rem; color: var(--cgi-or); }
+.cgi-back-year { font-family: var(--cgi-display); font-size: 1.7rem; font-style: italic; font-weight: 300; color: #f3e7cc; }
+.cgi-back-hint { color: #f3e7cc; opacity: 0.8; font-size: 0.58rem; letter-spacing: 0.3em; }
 
+/* Face : ivoire, dorure, index dans les coins et grand filigrane, comme une vraie carte. */
 .cgi-card {
   position: relative;
   display: flex;
@@ -358,45 +400,68 @@ html[data-cgi-ariane] #root a {
   background:
     linear-gradient(170deg, #fbf6ea, #efe4cc) padding-box,
     linear-gradient(135deg, #f7e3a3, #b8862e, #f3d27a, #a8761f) border-box;
-  padding: 0.8rem 0.8rem 0.75rem;
+  padding: 1rem 1.9rem 2.1rem;
   color: #1a1012;
-  box-shadow: 0 18px 34px rgb(0 0 0 / 0.55), inset 0 0 0 5px #fbf6ea, inset 0 0 0 6px rgb(184 134 46 / 0.55);
+  box-shadow: 0 20px 36px rgb(0 0 0 / 0.55), inset 0 0 0 5px #fbf6ea, inset 0 0 0 6px rgb(184 134 46 / 0.5);
 }
 .cgi-card::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgb(255 236 180 / 0.55) 48%, rgb(255 255 255 / 0.35) 52%, transparent 70%);
+  background: linear-gradient(115deg, transparent 30%, rgb(255 236 180 / 0.6) 48%, rgb(255 255 255 / 0.4) 52%, transparent 70%);
   background-size: 260% 260%;
   background-position: calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%);
   mix-blend-mode: soft-light;
 }
-.cgi-card-meta { display: flex; justify-content: space-between; gap: 0.3rem; font-size: 0.58rem; color: #6b5a4a; }
-.cgi-card-meta span:last-child { color: #141012; }
-.cgi-card--vue .cgi-card-meta span:last-child,
-.cgi-card--navigation .cgi-card-meta span:last-child,
-.cgi-card--ecoute .cgi-card-meta span:last-child { color: #a50f18; }
-.cgi-card-symbol { margin: 0.3rem 0 0; font-size: 1.8rem; line-height: 1; }
-.cgi-card-name { margin: 0.1rem 0 0; font-family: var(--cgi-display); font-size: 1.3rem; font-weight: 400; line-height: 1.05; }
-.cgi-card-effect { margin: 0; font-size: 0.82rem; line-height: 1.4; color: #3d3230; }
-.cgi-card-why { color: #a50f18; font-size: 0.58rem; }
-.cgi-card-actions { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-top: auto; }
+.cgi-corner {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  font-family: var(--cgi-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+}
+.cgi-corner--bas { top: auto; left: auto; right: 0.55rem; bottom: 0.55rem; transform: rotate(180deg); }
+.cgi-watermark {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  font-size: 8rem;
+  line-height: 1;
+  opacity: 0.06;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.cgi-card--vue,
+.cgi-card--navigation,
+.cgi-card--ecoute { --cgi-encre: #a50f18; }
+.cgi-card .cgi-corner,
+.cgi-card .cgi-watermark,
+.cgi-card-family { color: var(--cgi-encre, #141012); }
+.cgi-card-family { font-size: 0.56rem; letter-spacing: 0.26em; text-align: center; }
+.cgi-card-symbol { margin: 0.2rem 0 0; font-size: 1.9rem; line-height: 1; text-align: center; }
+.cgi-card-name { margin: 0.15rem 0 0; font-family: var(--cgi-display); font-size: 1.3rem; font-weight: 400; line-height: 1.05; text-align: center; }
+.cgi-card-effect { margin: 0; font-size: 0.8rem; line-height: 1.4; color: #3d3230; text-align: center; }
+.cgi-card-why { color: #a50f18; font-size: 0.56rem; text-align: center; }
+.cgi-card-actions { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin: auto -1.1rem 0; }
 .cgi-keep,
 .cgi-fold {
   min-height: 2.4rem;
   border-radius: 999px;
   font-family: var(--cgi-mono) !important;
-  font-size: 0.64rem !important;
+  font-size: 0.6rem !important;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.cgi-keep { border: 1px solid #7a0d14; background: #8e0f18; color: #fbf6ea !important; font-weight: 600; }
-.cgi-keep:hover { background: #a8121d; }
+.cgi-keep { border: 1px solid #7a0d14; background: linear-gradient(180deg, #a8121d, #7a0d14); color: #fbf6ea !important; font-weight: 600; }
+.cgi-keep:hover { box-shadow: 0 0 16px rgb(179 18 28 / 0.55); }
 .cgi-fold { border: 1px solid rgb(26 16 18 / 0.35); background: transparent; color: #1a1012 !important; }
 .cgi-fold:hover { border-color: #1a1012; }
 
-/* La roulette de l'empathie : une vraie roue qui tourne. */
+/* ---- La roulette de l'empathie ---- */
 .cgi-wheel-wrap { position: relative; width: min(15rem, 40vh); aspect-ratio: 1; }
 .cgi-wheel {
   position: absolute;
@@ -451,64 +516,95 @@ html[data-cgi-ariane] #root a {
   margin: 0;
   border: 1px solid rgb(233 196 106 / 0.4);
   border-radius: 1rem;
-  background: rgb(14 5 6 / 0.85);
+  background: rgb(14 5 6 / 0.88);
   padding: 1rem 1.1rem;
 }
 .cgi-question legend { float: left; width: 100%; margin-bottom: 0.7rem; padding: 0; font-family: var(--cgi-display); font-size: 1.15rem; line-height: 1.3; }
 .cgi-question legend em { color: var(--cgi-or); }
 
-/* Barre du bas : actions, cartes en jeu, explications. */
-.cgi-bar {
+/* ---- Le rail : le bord matelassé de la table, cuir capitonné et liseré doré ---- */
+.cgi-rail {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem 1rem;
-  border: 1px solid rgb(233 196 106 / 0.25);
-  border-radius: 1.2rem;
-  background: rgb(14 5 6 / 0.72);
-  backdrop-filter: blur(8px);
-  padding: 0.6rem 0.7rem;
+  border-radius: 2rem;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.55) 0 1.5px, transparent 2.5px) 0 0 / 26px 26px,
+    radial-gradient(ellipse 120% 90% at 50% 0%, rgb(120 60 40 / 0.35), transparent 70%),
+    linear-gradient(180deg, #2a1310, #160907);
+  padding: 0.65rem 0.8rem;
+  box-shadow: inset 0 1px 0 rgb(255 220 180 / 0.12), inset 0 -2px 6px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(233 196 106 / 0.55), 0 -10px 30px rgb(0 0 0 / 0.45);
+}
+/* Surpiqûre. */
+.cgi-rail::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgb(233 196 106 / 0.28);
+  border-radius: 1.7rem;
+  pointer-events: none;
 }
 .cgi-enjeu { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; }
-.cgi-bar-end { margin-left: auto; }
+.cgi-rail-end { margin-left: auto; }
+.cgi-pill--icon { min-width: 2.5rem; padding-inline: 0.6rem; }
 .cgi-tag {
-  min-height: 2.2rem;
-  border: 1px solid rgb(233 196 106 / 0.45);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.3rem;
+  border: 1px solid rgb(233 196 106 / 0.4);
   border-radius: 999px;
-  background: rgb(233 196 106 / 0.1);
-  padding: 0.25rem 0.75rem;
-  font-size: 0.82rem;
+  background: rgb(0 0 0 / 0.35);
+  padding: 0.15rem 0.7rem 0.15rem 0.15rem;
+  font-family: var(--cgi-display);
+  font-size: 0.92rem;
 }
-.cgi-tag:hover { border-color: var(--cgi-or); background: rgb(233 196 106 / 0.2); }
-.cgi-tag span { margin-left: 0.25rem; opacity: 0.7; }
+.cgi-tag:hover { border-color: var(--cgi-or); }
+.cgi-tag:hover .cgi-tag-x { opacity: 1; color: #ff8a8a; }
+.cgi-tag-chip {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fbf6ea 0 52%, transparent 53%),
+    repeating-conic-gradient(#b3121c 0 15deg, #fbf6ea 15deg 30deg);
+  font-size: 0.85rem;
+}
+.cgi-tag-x { font-size: 0.7rem; opacity: 0.55; }
 .cgi-tampon {
   border: 1.5px solid var(--cgi-or);
   border-radius: 4px;
   padding: 0.2rem 0.55rem;
   color: var(--cgi-or);
   font-family: var(--cgi-mono);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-.cgi-why {
+
+/* ---- Fenêtres qui sortent du rail ---- */
+.cgi-pop {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 0.6rem);
-  width: min(26rem, calc(100vw - 2.5rem));
-  max-height: 60vh;
+  right: 0.6rem;
+  bottom: calc(100% + 0.7rem);
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: 68vh;
   overflow-y: auto;
-  border: 1px solid rgb(233 196 106 / 0.35);
+  border: 1px solid rgb(233 196 106 / 0.4);
   border-radius: 1rem;
-  background: rgb(14 5 6 / 0.95);
+  background: rgb(16 6 7 / 0.96);
   padding: 0.9rem 1rem;
   font-size: 0.88rem;
   line-height: 1.5;
+  box-shadow: 0 24px 50px rgb(0 0 0 / 0.6);
 }
-.cgi-why p { margin: 0 0 0.7rem; }
-.cgi-why .cgi-row { align-items: center; justify-content: space-between; margin: 0.8rem 0 0; }
+.cgi-pop > p { margin: 0 0 0.7rem; }
+.cgi-why-foot { align-items: center; justify-content: space-between; margin: 0.8rem 0 0 !important; }
 .cgi-probas { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; }
 .cgi-probas li { display: grid; grid-template-columns: 7.5rem 1fr 2.6rem; align-items: center; gap: 0.5rem; }
 .cgi-bar-p {
@@ -517,6 +613,63 @@ html[data-cgi-ariane] #root a {
   background: linear-gradient(90deg, var(--cgi-or) var(--p), rgb(242 239 233 / 0.12) var(--p));
 }
 .cgi-link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Le ticket : papier thermique, bords dentelés, code-barres, comme à la caisse du casino. */
+.cgi-pop--ticket { display: grid; gap: 0.7rem; width: min(21rem, calc(100vw - 2rem)); }
+.cgi-ticket {
+  margin: 0 auto;
+  width: 100%;
+  background: linear-gradient(180deg, #f7f4ec, #ece6d8);
+  padding: 1.1rem 1.1rem 1.2rem;
+  color: #1a1012;
+  font-family: var(--cgi-mono);
+  text-align: center;
+  mask:
+    radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) 0 0 / 12px 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) 0 100% / 12px 51% repeat-x;
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, transparent 5px, #000 5.5px) 0 0 / 12px 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 5px, #000 5.5px) 0 100% / 12px 51% repeat-x;
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.5));
+}
+.cgi-ticket-head { margin: 0; font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; line-height: 1.6; }
+.cgi-ticket-head strong { font-size: 0.9rem; letter-spacing: 0.18em; }
+.cgi-barcode { display: flex; justify-content: center; height: 2.8rem; margin: 0.7rem 0 0.3rem; }
+.cgi-barcode span { height: 100%; background: #1a1012; }
+.cgi-ticket-code { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.2em; }
+.cgi-ticket-lines {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.7rem 0 0;
+  border-block: 1px dashed rgb(26 16 18 / 0.45);
+  padding: 0.5rem 0;
+  list-style: none;
+  font-size: 0.72rem;
+  text-align: left;
+}
+.cgi-ticket-lines li { display: flex; justify-content: space-between; gap: 0.5rem; }
+.cgi-ticket-foot { margin: 0.6rem 0 0; font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.cgi-ticket-actions .cgi-pill { flex: 1; }
+.cgi-pop--ticket > .cgi-small { text-align: center; }
+.cgi-cashin { display: grid; gap: 0.4rem; border-top: 1px solid rgb(233 196 106 / 0.2); padding-top: 0.7rem; }
+.cgi-cashin .cgi-row { flex-wrap: nowrap; }
+.cgi-cashin .cgi-pill { flex: none; }
+.cgi-cashin input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 1px solid rgb(233 196 106 / 0.4);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.4);
+  padding: 0 1rem;
+  color: #fbf6ea;
+  font-family: var(--cgi-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.cgi-cashin input::placeholder { color: rgb(242 239 233 / 0.35); }
 
 /* ---------- Roulette de l'empathie : bandeau pendant l'expérience ---------- */
 
@@ -561,8 +714,8 @@ html.cgi-jackpot body::after {
   font-size: clamp(3rem, 12vw, 8rem);
   font-style: italic;
   font-weight: 300;
-  color: var(--color-signal, #ff5a1f);
-  text-shadow: 0 0 10px #ff5a1f, 0 0 40px #ff5a1f, 0 6px 40px #000;
+  color: #f3d27a;
+  text-shadow: 0 0 12px rgb(233 196 106 / 0.9), 0 0 50px rgb(233 196 106 / 0.6), 0 6px 40px #000;
   animation: cgi-jackpot 2.6s ease-out forwards;
   pointer-events: none;
 }
@@ -589,25 +742,29 @@ html.cgi-jackpot body::after {
 
 /* Téléphone : on fait glisser les cartes de côté, la page ne défile jamais. */
 @media (max-width: 40rem) {
-  .cgi-shell { padding: 0.7rem 0.8rem 0.8rem; gap: 0.6rem; }
-  .cgi-obscura-text { border-radius: 1rem; font-size: 0.95rem; }
+  .cgi-shell { padding: 0.7rem 0.8rem 0.8rem; gap: 0.55rem; }
+  .cgi-hud { gap: 0.7rem; }
+  .cgi-bank .cgi-etiquette { display: none; }
+  .cgi-quote { font-size: 0.95rem; }
   .cgi-stage { place-items: center stretch; }
   .cgi-hand {
     display: flex;
     gap: 0.8rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding: 0.4rem 9vw;
+    padding: 0.8rem 12vw;
     scrollbar-width: none;
   }
-  .cgi-slot { flex: 0 0 72vw; scroll-snap-align: center; }
-  .cgi-flip { height: min(19rem, 50svh); }
-  .cgi-bar { border-radius: 1rem; }
-  .cgi-bar > .cgi-row:first-child { width: 100%; }
-  .cgi-bar > .cgi-row:first-child .cgi-pill { flex: 1; }
+  .cgi-slot { flex: 0 0 70vw; scroll-snap-align: center; }
+  .cgi-flip { height: min(20rem, 48svh); }
+  .cgi-rail { border-radius: 1.3rem; }
+  .cgi-rail::before { border-radius: 1rem; }
+  .cgi-rail > .cgi-row:first-child { width: 100%; }
+  .cgi-rail > .cgi-row:first-child .cgi-pill { flex: 1; }
   .cgi-enjeu { flex-basis: 100%; order: 3; }
-  .cgi-bar-end { margin-left: 0; width: 100%; }
-  .cgi-bar-end .cgi-pill:last-child { flex: 1; }
+  .cgi-rail-end { margin-left: 0; width: 100%; }
+  .cgi-rail-end .cgi-pill:not(.cgi-pill--icon) { flex: 1; }
+  .cgi-pop { right: 0; left: 0; margin: 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -617,5 +774,6 @@ html.cgi-jackpot body::after {
   .cgi-wheel { animation: none; }
   .cgi-flip,
   .cgi-tilt { transition: none; }
-  .cgi-tilt { transform: none; }
+  .cgi-tilt,
+  .cgi-slot:hover .cgi-tilt { transform: none; }
 }

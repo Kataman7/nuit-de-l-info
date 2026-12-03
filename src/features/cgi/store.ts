@@ -41,6 +41,7 @@ type State = Saved & {
   drop: (id: CardId) => void
   addJetons: (n: number, why: string) => void
   say: (message: string) => void
+  redeem: (ids: CardId[]) => void
   reset: () => void
 }
 
@@ -122,6 +123,20 @@ export const useMaison = create<State>((set, get) => {
     },
 
     say: (message) => set({ message }),
+
+    // Encaisser un ticket de sortie : on retrouve ses cartes, sur n'importe quel appareil.
+    redeem: (ids) => {
+      set({ active: ids, seen: [...new Set([...get().seen, ...ids])], hand: [], revealed: [] })
+      play('chip')
+      applyCards(ids)
+      updateCombo()
+      persist()
+      get().say(
+        ids.length
+          ? `Ticket encaissé : ${ids.length} carte${ids.length > 1 ? 's' : ''} de retour en jeu. Le musée est réglé comme vous l’aimez.`
+          : 'Ticket encaissé : aucune carte dessus, la table est vide.',
+      )
+    },
 
     reset: () => {
       set({ active: [], prefs: {}, jetons: 20, seen: [], combosWon: [], hand: [], revealed: [], combo: null })

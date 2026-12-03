@@ -8,6 +8,7 @@ import { audioguideAvailable } from './effects'
 import { onSignals, readSignals, startSignals } from './signals'
 import { play, setMuted } from './sound'
 import { useMaison } from './store'
+import { decodeTicket, encodeTicket, ticketLink } from './ticket'
 import { useQuality } from '../../lib/quality'
 import './cgi.css'
 
@@ -41,7 +42,10 @@ export default function MaisonCasino() {
   const [sound, setSound] = useState(true)
   const [empathie, setEmpathie] = useState<{ c: Contrainte; left: number } | 'spinning' | null>(null)
   const [question, setQuestion] = useState<Contrainte | null>(null)
-  const [why, setWhy] = useState(false)
+  const [panel, setPanel] = useState<'why' | 'ticket' | null>(null)
+  const [code, setCode] = useState('')
+  const [copied, setCopied] = useState<string | null>(null)
+  const [fete, setFete] = useState(0)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const nudged = useRef<Set<CardId>>(new Set())
@@ -49,7 +53,49 @@ export default function MaisonCasino() {
   const { jetons, hand, revealed, active, message, combo, prefs } = useMaison()
   const tier = useQuality((s) => s.tier)
   const paused = useQuality((s) => s.paused)
-  const { deal, reveal, keep, fold, drop, addJetons, say, reset } = useMaison.getState()
+  const { deal, reveal, keep, fold, drop, addJetons, say, redeem, reset } = useMaison.getState()
+
+  // Un lien ?ticket=2046-XX-X règle le musée dès l'arrivée, sur n'importe quel appareil.
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const t = url.searchParams.get('ticket')
+    if (!t) return
+    const ids = decodeTicket(t)
+    url.searchParams.delete('ticket')
+    window.history.replaceState(window.history.state, '', url)
+    if (ids) {
+      redeem(ids)
+      setNudge(null)
+    }
+  }, [redeem])
+
+  // Chaque nouvelle combinaison fait pleuvoir des jetons sur la table 3D.
+  const lastCombo = useRef(combo?.name)
+  useEffect(() => {
+    if (combo?.name && combo.name !== lastCombo.current) setFete(Date.now())
+    lastCombo.current = combo?.name
+  }, [combo?.name])
+
+  const copy = async (text: string, what: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(what)
+      window.setTimeout(() => setCopied(null), 1800)
+    } catch {
+      setCopied('Copie impossible : recopiez le code à la main.')
+    }
+  }
+
+  const cashIn = () => {
+    const ids = decodeTicket(code)
+    if (!ids) {
+      say('Ce ticket n’est pas valide. Vérifiez le code : il ressemble à 2046-1F-7.')
+      return
+    }
+    redeem(ids)
+    setCode('')
+    setPanel(null)
+  }
 
   // Capteurs + suggestion spontanée d'Obscura quand une carte devient vraiment pertinente.
   useEffect(() => {
@@ -84,6 +130,7 @@ export default function MaisonCasino() {
         document.documentElement.classList.add('cgi-jackpot')
         window.setTimeout(() => document.documentElement.classList.remove('cgi-jackpot'), 2600)
         addJetons(77, 'Jackpot 2046 ! Vous connaissez les codes de la Maison : 77 jetons pour vous.')
+        setFete(Date.now())
       }
     }
     window.addEventListener('keydown', onKey)
@@ -246,12 +293,12 @@ export default function MaisonCasino() {
             {tier !== 'low' && (
               <div className="cgi-3d-wrap" aria-hidden="true">
                 <Suspense fallback={null}>
-                  <Salle3D jetons={jetons} spinning={empathie === 'spinning'} paused={paused} tier={tier} />
+                  <Salle3D jetons={jetons} spinning={empathie === 'spinning'} paused={paused} tier={tier} fete={fete} />
                 </Suspense>
               </div>
             )}
 
-            {/* Une seule page, sans défilement : barre du haut, Obscura, la main sur le tapis 3D, barre du bas. */}
+            {/* Une seule page, sans défilement : fronton, Obscura, la main sur le tapis 3D, le rail de la table. */}
             <m.div
               className="cgi-shell"
               initial={{ opacity: 0 }}
@@ -259,17 +306,27 @@ export default function MaisonCasino() {
               transition={{ delay: tier === 'low' || paused ? 0 : 1.1, duration: 0.5 }}
             >
               <header className="cgi-hud">
-                <h2 id="cgi-title" ref={titleRef} tabIndex={-1} className="cgi-title">
-                  La Maison <em>s’adapte</em>
-                </h2>
+                <div className="cgi-plaque">
+                  <p className="cgi-etiquette">Table 07 · Salon 2046</p>
+                  <h2 id="cgi-title" ref={titleRef} tabIndex={-1} className="cgi-title">
+                    La Maison <em>s’adapte</em>
+                  </h2>
+                </div>
                 <p className="cgi-bank" aria-label={`${jetons} jetons, sans valeur marchande`}>
-                  <span className="cgi-chip cgi-chip--small" aria-hidden="true" />
-                  <m.span key={jetons} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+                  <span className="cgi-bank-pile" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <m.span key={jetons} className="cgi-bank-num" initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
                     {jetons}
                   </m.span>
+                  <span className="cgi-etiquette cgi-muted" aria-hidden="true">
+                    jetons
+                  </span>
                 </p>
-                <button type="button" className="cgi-pill" aria-label="Fermer la salle des jeux" onClick={close}>
-                  Fermer ✕
+                <button type="button" className="cgi-close" aria-label="Fermer la salle des jeux" onClick={close}>
+                  ✕
                 </button>
               </header>
 
@@ -278,13 +335,13 @@ export default function MaisonCasino() {
                   key={message}
                   className="cgi-orb"
                   aria-hidden="true"
-                  initial={{ scale: 0.7 }}
+                  initial={{ scale: 0.6 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 12 }}
                 />
                 <p className="cgi-obscura-text" aria-live="polite">
-                  <span className="cgi-etiquette cgi-signal">obscura › </span>
-                  {message}
+                  <span className="cgi-etiquette cgi-obscura-name">Obscura, croupière</span>
+                  <span className="cgi-quote">{message}</span>
                 </p>
               </div>
 
@@ -321,14 +378,15 @@ export default function MaisonCasino() {
                   <ul className="cgi-hand" aria-label="Votre main">
                     {hand.map((d, i) => {
                       const card = cardById(d.id)
+                      const suit = FAMILIES[card.family].suit
                       const shown = revealed.includes(d.id)
                       return (
                         <m.li
                           key={d.id}
                           className="cgi-slot"
-                          initial={{ opacity: 0, y: -120, rotate: (i - 1) * 25 }}
-                          animate={{ opacity: 1, y: 0, rotate: 0 }}
-                          transition={{ delay: i * 0.14, type: 'spring', stiffness: 200, damping: 20 }}
+                          initial={{ opacity: 0, y: -160, rotate: (i - 1) * 30 }}
+                          animate={{ opacity: 1, y: 0, rotate: (i - (hand.length - 1) / 2) * 3 }}
+                          transition={{ delay: i * 0.14, type: 'spring', stiffness: 190, damping: 19 }}
                         >
                           <div className="cgi-tilt" onPointerMove={tilt} onPointerLeave={untilt}>
                             <div className={`cgi-flip${shown ? ' is-shown' : ''}`}>
@@ -340,20 +398,29 @@ export default function MaisonCasino() {
                                 tabIndex={shown ? -1 : 0}
                                 aria-hidden={shown}
                               >
-                                <span className="cgi-back-suit" aria-hidden="true">
-                                  ◆
+                                <span className="cgi-back-medal" aria-hidden="true">
+                                  <span className="cgi-back-suit">◆</span>
+                                  <span className="cgi-back-year">2046</span>
                                 </span>
-                                <span className="cgi-back-year" aria-hidden="true">
-                                  2046
+                                <span className="cgi-etiquette cgi-back-hint" aria-hidden="true">
+                                  Retourner
                                 </span>
                               </button>
                               <article className={`cgi-card cgi-card--${card.family}`} aria-hidden={!shown}>
-                                <p className="cgi-etiquette cgi-card-meta">
-                                  <span>{numero(card.id)}</span>
-                                  <span>
-                                    {FAMILIES[card.family].label} {FAMILIES[card.family].suit}
-                                  </span>
-                                </p>
+                                <span className="cgi-corner" aria-hidden="true">
+                                  {numero(card.id).replace('N° ', '')}
+                                  <br />
+                                  {suit}
+                                </span>
+                                <span className="cgi-corner cgi-corner--bas" aria-hidden="true">
+                                  {numero(card.id).replace('N° ', '')}
+                                  <br />
+                                  {suit}
+                                </span>
+                                <span className="cgi-watermark" aria-hidden="true">
+                                  {suit}
+                                </span>
+                                <p className="cgi-etiquette cgi-card-family">{FAMILIES[card.family].label}</p>
                                 <p className="cgi-card-symbol" aria-hidden="true">
                                   {card.symbol}
                                 </p>
@@ -378,7 +445,7 @@ export default function MaisonCasino() {
                 )}
               </div>
 
-              <footer className="cgi-bar">
+              <footer className="cgi-rail">
                 <div className="cgi-row">
                   <button type="button" className="cgi-pill cgi-pill--signal" onClick={deal}>
                     ♠ Nouvelle donne
@@ -388,7 +455,7 @@ export default function MaisonCasino() {
                   </button>
                 </div>
 
-                <div className="cgi-enjeu">
+                <div className="cgi-enjeu" aria-label="Cartes en jeu">
                   {combo && (
                     <m.span
                       key={combo.name}
@@ -407,55 +474,149 @@ export default function MaisonCasino() {
                       const c = cardById(id)
                       return (
                         <button key={id} type="button" className="cgi-tag" aria-label={`Retirer ${c.name}`} onClick={() => drop(id)}>
-                          {c.symbol} {c.name} <span aria-hidden="true">✕</span>
+                          <span className="cgi-tag-chip" aria-hidden="true">
+                            {c.symbol}
+                          </span>
+                          {c.name}
+                          <span className="cgi-tag-x" aria-hidden="true">
+                            ✕
+                          </span>
                         </button>
                       )
                     })
                   )}
                 </div>
 
-                <div className="cgi-row cgi-bar-end">
+                <div className="cgi-row cgi-rail-end">
+                  <button type="button" className="cgi-pill cgi-pill--icon" aria-pressed={sound} aria-label="Bruitages" onClick={() => setSound((s) => !s)}>
+                    {sound ? '🔊' : '🔇'}
+                  </button>
                   <button
                     type="button"
                     className="cgi-pill"
-                    aria-pressed={sound}
-                    aria-label="Bruitages"
-                    onClick={() => setSound((s) => !s)}
+                    aria-expanded={panel === 'ticket'}
+                    aria-controls="cgi-ticket"
+                    onClick={() => setPanel((p) => (p === 'ticket' ? null : 'ticket'))}
                   >
-                    {sound ? '🔊' : '🔇'}
+                    🎟 Ticket
                   </button>
-                  <button type="button" className="cgi-pill" aria-expanded={why} aria-controls="cgi-why" onClick={() => setWhy((w) => !w)}>
-                    Pourquoi ces cartes ?
+                  <button
+                    type="button"
+                    className="cgi-pill"
+                    aria-expanded={panel === 'why'}
+                    aria-controls="cgi-why"
+                    onClick={() => setPanel((p) => (p === 'why' ? null : 'why'))}
+                  >
+                    Pourquoi ?
                   </button>
                 </div>
 
-                {why && (
-                  <div id="cgi-why" className="cgi-why">
-                    <p>
-                      Obscura observe la façon de visiter (clics manqués, zoom, clavier, lecture, vitesse, réglages de l’appareil), jamais
-                      le contenu, et rien ne quitte votre navigateur. Chaque carte reçoit un score, converti en probabilités. Garder une
-                      carte lui apprend ce qui vous aide ; se coucher, ce qui ne vous sert pas.
-                    </p>
-                    <ul className="cgi-probas">
-                      {probas.map(({ id, p }) => (
-                        <li key={id}>
-                          <span>{cardById(id).name}</span>
-                          <span className="cgi-bar-p" style={{ '--p': `${Math.round(p * 100)}%` } as CSSProperties} />
-                          <span className="cgi-num">{Math.round(p * 100)} %</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {active.includes('audioguide') && !audioguideAvailable() && (
-                      <p>Votre navigateur ne propose pas de synthèse vocale : l’audioguide restera muet.</p>
-                    )}
-                    <p className="cgi-row">
-                      <span className="cgi-muted">Aucun argent réel : les jetons récompensent la découverte, jamais l’accès.</span>
-                      <button type="button" className="cgi-link" onClick={reset}>
-                        Nouvelle partie
-                      </button>
-                    </p>
-                  </div>
-                )}
+                <AnimatePresence>
+                  {panel === 'ticket' && (
+                    <m.div
+                      id="cgi-ticket"
+                      key="ticket"
+                      className="cgi-pop cgi-pop--ticket"
+                      initial={{ opacity: 0, y: 40, clipPath: 'inset(100% 0 0 0)' }}
+                      animate={{ opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)' }}
+                      exit={{ opacity: 0, y: 20 }}
+                      transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
+                    >
+                      <div className="cgi-ticket">
+                        <p className="cgi-ticket-head">
+                          La Maison s’adapte
+                          <br />
+                          <strong>Ticket de sortie</strong>
+                        </p>
+                        <Barcode value={encodeTicket(active)} />
+                        <p className="cgi-ticket-code">{encodeTicket(active)}</p>
+                        <ul className="cgi-ticket-lines">
+                          {active.length === 0 ? (
+                            <li>Aucune carte en jeu</li>
+                          ) : (
+                            active.map((id) => (
+                              <li key={id}>
+                                <span>{cardById(id).name}</span>
+                                <span>{FAMILIES[cardById(id).family].suit}</span>
+                              </li>
+                            ))
+                          )}
+                        </ul>
+                        <p className="cgi-ticket-foot">Valable sur tout appareil · sans valeur marchande</p>
+                      </div>
+                      <div className="cgi-row cgi-ticket-actions">
+                        <button type="button" className="cgi-pill cgi-pill--signal" onClick={() => copy(ticketLink(active), 'Lien copié !')}>
+                          Copier le lien
+                        </button>
+                        <button type="button" className="cgi-pill" onClick={() => copy(encodeTicket(active), 'Code copié !')}>
+                          Copier le code
+                        </button>
+                      </div>
+                      <p className="cgi-small cgi-muted" role="status">
+                        {copied ?? 'Ouvrez ce lien sur votre téléphone : le musée s’y règle tout seul.'}
+                      </p>
+                      <form
+                        className="cgi-cashin"
+                        onSubmit={(e) => {
+                          e.preventDefault()
+                          cashIn()
+                        }}
+                      >
+                        <label htmlFor="cgi-code" className="cgi-etiquette">
+                          Vous avez un ticket ?
+                        </label>
+                        <div className="cgi-row">
+                          <input
+                            id="cgi-code"
+                            value={code}
+                            onChange={(e) => setCode(e.target.value)}
+                            placeholder="2046-1F-7"
+                            autoComplete="off"
+                            spellCheck={false}
+                          />
+                          <button type="submit" className="cgi-pill">
+                            Encaisser
+                          </button>
+                        </div>
+                      </form>
+                    </m.div>
+                  )}
+
+                  {panel === 'why' && (
+                    <m.div
+                      id="cgi-why"
+                      key="why"
+                      className="cgi-pop"
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 16 }}
+                    >
+                      <p>
+                        Obscura observe la façon de visiter (clics manqués, zoom, clavier, lecture, vitesse, réglages de l’appareil), jamais
+                        le contenu, et rien ne quitte votre navigateur. Chaque carte reçoit un score, converti en probabilités. Garder une
+                        carte lui apprend ce qui vous aide ; se coucher, ce qui ne vous sert pas.
+                      </p>
+                      <ul className="cgi-probas">
+                        {probas.map(({ id, p }) => (
+                          <li key={id}>
+                            <span>{cardById(id).name}</span>
+                            <span className="cgi-bar-p" style={{ '--p': `${Math.round(p * 100)}%` } as CSSProperties} />
+                            <span className="cgi-num">{Math.round(p * 100)} %</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {active.includes('audioguide') && !audioguideAvailable() && (
+                        <p>Votre navigateur ne propose pas de synthèse vocale : l’audioguide restera muet.</p>
+                      )}
+                      <p className="cgi-row cgi-why-foot">
+                        <span className="cgi-muted">Aucun argent réel : les jetons récompensent la découverte, jamais l’accès.</span>
+                        <button type="button" className="cgi-link" onClick={reset}>
+                          Nouvelle partie
+                        </button>
+                      </p>
+                    </m.div>
+                  )}
+                </AnimatePresence>
               </footer>
             </m.div>
           </m.section>
@@ -470,5 +631,20 @@ export default function MaisonCasino() {
       <MotionConfig reducedMotion="user">{ui}</MotionConfig>
     </LazyMotion>,
     document.body,
+  )
+}
+
+// Code-barres du ticket, dessiné à partir du code lui-même.
+function Barcode({ value }: { value: string }) {
+  const bars = [...value].flatMap((ch) => {
+    const n = ch.charCodeAt(0)
+    return [1 + (n % 3), 1 + ((n >> 2) % 2), 1 + ((n >> 3) % 3), 1 + ((n >> 1) % 2)]
+  })
+  return (
+    <span className="cgi-barcode" aria-hidden="true">
+      {[2, 1, ...bars, 1, 2].map((w, i) => (
+        <span key={i} style={{ width: w * 2, opacity: i % 2 ? 0 : 1 }} />
+      ))}
+    </span>
   )
 }

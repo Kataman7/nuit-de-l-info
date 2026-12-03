@@ -13,7 +13,7 @@ const FELT = '#6e0b12'
 const RED = '#b3121c'
 const NOIR = '#151214'
 
-type Props = { jetons: number; spinning: boolean; paused: boolean; tier: Tier }
+type Props = { jetons: number; spinning: boolean; paused: boolean; tier: Tier; fete: number }
 
 export default function Salle3D(props: Props) {
   return (
@@ -42,7 +42,7 @@ class Garde extends Component<{ children: ReactNode }, { broken: boolean }> {
   }
 }
 
-function Scene({ jetons, spinning, paused, tier }: Props) {
+function Scene({ jetons, spinning, paused, tier, fete }: Props) {
   return (
     <>
       <color attach="background" args={['#0b0405']} />
@@ -54,6 +54,7 @@ function Scene({ jetons, spinning, paused, tier }: Props) {
       <Table />
       <Roulette spinning={spinning} paused={paused} />
       <Jetons jetons={jetons} />
+      {fete > 0 && !paused && <Pluie key={fete} />}
       <Cartes />
       <Lampe />
       <Fond />
@@ -378,6 +379,67 @@ function Jetons({ jetons }: { jetons: number }) {
           </mesh>
         )),
       )}
+    </group>
+  )
+}
+
+// Combinaison gagnée : une pluie de jetons tombe du plafond et rebondit sur le tapis.
+function Pluie() {
+  const rouge = useJetonMaterials(RED, '#f6efe0')
+  const noir = useJetonMaterials(NOIR, '#d6a84a')
+  const or = useJetonMaterials('#c9a24a', '#fff4d6')
+  useEffect(() => () => [...rouge, ...noir, ...or].forEach((m) => m.dispose()), [rouge, noir, or])
+  const chute = useMemo(
+    () =>
+      Array.from({ length: 48 }, (_, i) => ({
+        x: (Math.random() - 0.5) * 6,
+        z: Math.random() * 2.6 - 1.4,
+        y: 3 + Math.random() * 4,
+        vy: 0,
+        rx: Math.random() * 6,
+        rz: Math.random() * 6,
+        spin: 4 + Math.random() * 8,
+        mat: [rouge, noir, or][i % 3],
+      })),
+    [rouge, noir, or],
+  )
+  const refs = useRef<(Mesh | null)[]>([])
+  const age = useRef(0)
+  const groupe = useRef<Group>(null)
+
+  useFrame((_, delta) => {
+    const d = Math.min(delta, 0.05)
+    age.current += d
+    chute.forEach((c, i) => {
+      c.vy -= 9.8 * d
+      c.y += c.vy * d
+      if (c.y < 0.03) {
+        c.y = 0.03
+        c.vy = Math.abs(c.vy) > 1 ? -c.vy * 0.35 : 0
+        c.spin *= 0.5
+        c.rx *= 0.6
+        c.rz *= 0.6
+      } else {
+        c.rx += c.spin * d
+        c.rz += c.spin * 0.6 * d
+      }
+      const mesh = refs.current[i]
+      if (mesh) {
+        mesh.position.set(c.x, c.y, c.z)
+        mesh.rotation.set(c.y > 0.04 ? c.rx : 0, 0, c.y > 0.04 ? c.rz : 0)
+      }
+    })
+    // Les jetons s'effacent au bout de quelques secondes.
+    if (groupe.current) groupe.current.visible = age.current < 6
+  })
+
+  return (
+    <group ref={groupe}>
+      {chute.map((c, i) => (
+        <mesh key={i} ref={(m) => void (refs.current[i] = m)} position={[c.x, c.y, c.z]} material={c.mat}>
+          <cylinderGeometry args={[0.2, 0.2, 0.044, 32]} />
+        </mesh>
+      ))}
     </group>
   )
 }

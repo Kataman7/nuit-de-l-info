@@ -10,14 +10,18 @@ Au casino, il y a un dicton : *la Maison gagne toujours*. Chez nous, **la Maison
 
 1. Ouvrir le site : https://nuit-de-l-info-tau.vercel.app (ou en local, voir plus bas).
 2. Cliquer sur le jeton **« La Maison s'adapte »**, en bas à gauche pendant toute la visite (sur téléphone : le jeton orange sur le bord droit, à hauteur de la sculpture). Il est aussi accessible au clavier avec Tab.
-3. Obscura distribue 3 cartes face cachée, présentées comme des fiches d'inventaire du musée. **Retourner** une carte pour la découvrir, puis :
+   Le jeton ouvre le **salon de jeu 2046** en plein écran : la caméra plonge du fond de la salle jusqu'à une table de casino en 3D (roulette en laiton, tapis rouge, piles de jetons, lustres, machines à sous). Toute l'interface tient sur un seul écran, sans défilement : Obscura en haut, la main au centre, le rail de la table en bas.
+3. Obscura distribue 3 cartes à jouer face cachée, en éventail. **Retourner** une carte pour la découvrir, puis :
    - **Garder** : l'adaptation s'applique tout de suite à tout le musée ;
    - **Se coucher** : la carte est écartée, et Obscura apprend qu'elle ne vous sert pas.
 4. **Nouvelle donne** : une nouvelle main, recalculée à partir de votre comportement depuis la dernière donne.
 5. **Roulette de l'empathie** : la roue vous fait visiter le musée pendant 20 secondes avec une déficience visuelle simulée (vision floue, achromatopsie, vision tunnel ou cataracte). Obscura vous demande ensuite quelle carte aurait aidé ce visiteur.
 6. Obscura peut aussi **venir vers vous** : quand elle détecte une gêne (par exemple plusieurs clics à côté d'un bouton), le jeton se met à pulser et une bulle propose « une carte pour vous ».
 
-Les cartes gardées sont mémorisées dans le navigateur et réappliquées à la visite suivante. **Échap** ferme la table.
+7. **🎟 Ticket de sortie** : comme le ticket qu'on récupère à la caisse d'un casino, il garde vos gains, ici vos réglages d'accessibilité. Il affiche un code court (par exemple `2046-1F-7`) avec un code-barres. « Copier le lien » donne une adresse du type `…/?ticket=2046-1F-7` : ouverte sur un autre appareil, elle règle tout le musée d'un coup. On peut aussi taper le code dans « Vous avez un ticket ? ».
+8. **Pourquoi ?** ouvre l'explication de l'IA et les probabilités de chaque carte.
+
+Les cartes gardées sont mémorisées dans le navigateur et réappliquées à la visite suivante. **Échap** ferme la salle, et le focus clavier reste dans la salle tant qu'elle est ouverte.
 
 ### Les 10 cartes (5 familles)
 
@@ -43,7 +47,8 @@ Les cartes gardées sont mémorisées dans le navigateur et réappliquées à la
 | **Probabilités** affichées (« la Maison ne triche pas ») | L'IA est transparente : on voit pourquoi une carte est proposée et avec quelle probabilité. |
 | **Combinaisons de poker** (Paire, Double paire, Quinte royale d'accessibilité = une carte de chaque famille) | Valorise l'exploration de toutes les familles d'accessibilité. |
 | **Roulette** de l'empathie | Rend concrète l'expérience d'autres visiteurs, puis transforme la prise de conscience en quiz. |
-| **Jetons** | Récompensent la découverte : première carte gardée +5, combinaisons +10/+25/+100, bonne réponse à la roulette +15. |
+| **Jetons** | Récompensent la découverte : première carte gardée +5, combinaisons +10/+25/+100, bonne réponse à la roulette +15. Les piles de jetons de la table 3D grandissent avec le solde, et une pluie de jetons tombe à chaque combinaison. |
+| **Ticket de sortie** (ticket « TITO » des casinos) | Retrouver ses réglages d'accessibilité sur un autre appareil (ordinateur de l'école, téléphone) sans compte ni donnée envoyée : tout tient dans le code. |
 
 **Principe éthique :** les jetons ne débloquent jamais rien. Toutes les adaptations sont gratuites et immédiates, quel que soit le solde. Aucun argent réel, aucune mise perdue.
 
@@ -66,7 +71,9 @@ Obscura, la croupière, est un **bandit contextuel** qui apprend en ligne, écri
 5. **Explication** : Obscura dit *pourquoi* elle propose une carte (« J'ai remarqué que vous avez frôlé 4 boutons sans les atteindre… »).
 6. **Suggestion proactive** : quand une carte qui n'est pas en jeu dépasse un seuil de pertinence, Obscura vient la proposer.
 
-Les tests unitaires sont dans `src/features/cgi/croupier.test.ts` (`npm test`).
+Les tests unitaires sont dans `src/features/cgi/croupier.test.ts` et `ticket.test.ts` (`npm test`).
+
+**Sobriété :** la scène 3D ne se charge qu'à l'ouverture de la salle (environ 17 Ko de code en plus, car elle réutilise les bibliothèques 3D du musée). Elle n'est pas affichée en qualité basse ni quand l'appareil demande moins d'animations, et elle se fige quand les animations du musée sont en pause.
 
 ## Références casino supplémentaires (bonus)
 
@@ -74,10 +81,14 @@ Les tests unitaires sont dans `src/features/cgi/croupier.test.ts` (`npm test`).
 2. Easter egg : le **code Konami** (↑ ↑ ↓ ↓ ← → ← → B A) déclenche le « JACKPOT 2046 » (+77 jetons).
 3. Bruitages de casino synthétisés en Web Audio : carte retournée, jeton, roulette, fanfare de combinaison. On peut les couper avec la case « Bruitages ».
 4. Obscura en croupière (même invite « obscura › » qu'à l'entrée du musée) et son vocabulaire : « Faites vos jeux », « Les jeux sont faits, rien ne va plus ».
-5. Tapis de jeu vert, dos de cartes rayés, jeton avec bord en pointillés, symboles de famille (♠ ♦ ♣ ♥ ★).
-6. Les combinaisons de poker s'affichent comme un tampon d'inventaire, le même que pour un souvenir ancré. Le jeton est une vraie plaque de casino, qui tourne au survol.
-7. Combinaisons de poker nommées, dont la « Quinte royale d'accessibilité ».
-8. Mode aléatoire : la roulette de l'empathie tire un visiteur au hasard.
+5. **Salon de casino en 3D** (three.js / React Three Fiber, déjà utilisés par le musée) : roulette en laiton à 37 cases qui s'emballe pendant la roulette de l'empathie, tapis rouge avec tableau des mises, as de pique et roi de cœur, lampe à abat-jour rouge, lustres, machines à sous, tables voisines. Tout est dessiné en code, sans image ni modèle à télécharger.
+6. **Pluie de jetons** en 3D à chaque combinaison et au jackpot.
+7. **Ticket de sortie** façon TITO, avec code-barres et papier thermique dentelé.
+8. Vraies cartes à jouer : dos bordeaux à treillis doré et médaillon « 2046 », faces ivoire à dorure avec index dans les coins et symboles de famille (♠ ♦ ♣ ♥ ★). Elles arrivent en éventail, se retournent en 3D et suivent la souris.
+9. Le rail de la table : bord en cuir capitonné avec surpiqûre dorée, cartes en jeu sous forme de jetons.
+10. Le jeton d'entrée est une vraie plaque de casino, qui tourne au survol.
+11. Combinaisons de poker nommées, dont la « Quinte royale d'accessibilité », affichées comme un tampon.
+12. Mode aléatoire : la roulette de l'empathie tire un visiteur au hasard.
 
 ## Lancer le projet
 
@@ -104,7 +115,9 @@ src/features/cgi/
   store.ts          état du jeu (Zustand), mémorisé dans le navigateur
   empathie.ts       les contraintes de la roulette de l'empathie
   sound.ts          bruitages Web Audio
+  ticket.ts         ticket de sortie (code court + lien), testé dans ticket.test.ts
+  Salle3D.tsx       le salon de casino en 3D, chargé seulement à l'ouverture
   MaisonCasino.tsx  l'interface (portail React, animations Motion)
-  cgi.css           styles de la table et des adaptations
+  cgi.css           styles de la salle et des adaptations
 public/404.html     la page 404 sur le thème
 ```
