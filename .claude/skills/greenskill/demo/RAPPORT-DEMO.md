@@ -115,6 +115,25 @@ Chaque cas est devenu un test (`tests/fixtures/ok-musee.tsx`) : l'ancien détect
 
 Le gain est petit, environ 480 objets par seconde en moins pour le ramasse-miettes, et on ne l'a pas chiffré en énergie : trop petit pour être mesuré proprement. Ce passage montre deux choses. Le détecteur s'améliore sur du vrai code. Et le modèle trouve ce que le script ne voit pas, d'une fonction à l'autre.
 
+Suite : quelques heures plus tard, l'équipe a remplacé cette sculpture par un modèle 3D (`memoire.glb`). Le code fautif a disparu, et la PR #29 a été fermée sans fusion.
+
+## 8. Second passage sur le musée (`main` du 4 décembre, 1 h, e26a3a6)
+
+Le musée a beaucoup grandi : 42 fichiers, des décors par époque, du mobilier modélisé. Le scan relève 16 alertes en 141 ms.
+
+| Alerte | Décision |
+|---|---|
+| `Exhibit.tsx:156-157` `setCharge` dans `useFrame` | écartée : protégée, avec un écart (2,4 / 3,4) qui évite les va-et-vient |
+| `Decor.tsx:32` `setProches` dans `useFrame` | écartée : appelé seulement quand la liste change |
+| `decor.ts:140, 180` recherches imbriquées pour placer le décor | mesurée : **12 ms une seule fois** pour 135 objets, puis gardé en mémoire. Pas rentable |
+| `Mobilier.tsx`, `lots.ts`, `portiques.ts` recherches dans des boucles | écartées : au montage, sur des listes de quelques dizaines |
+| `Musee.tsx:44`, `sfx.ts:279` minuteries | voulues : horloge des souvenirs, fondu du son (arrêté au volume final) |
+| `Planche.tsx:22` | écartée, comme au premier passage |
+
+**Un faux bon correctif, refusé par la mesure.** `Decor.tsx:26-29` refait à chaque image un `filter(…).map(…).join(' ')` sur les 5 époques, juste pour savoir si les époques proches ont changé. La règle du projet dit « zéro allocation dans `useFrame` ». On a écrit une version sans allocation, avec un masque de bits. Elle donne exactement les mêmes appels à `setProches` (27 190 images simulées, 16 631 changements comparés), le build passe et les 162 tests aussi. Mais mesurée sur une visite réaliste, elle est **plus lente** : 99 ns par image contre 85 ns avant, en alternant l'ordre des mesures. Le moteur JavaScript rend presque gratuits ces petits tableaux qui ne vivent qu'un instant. **Correctif non appliqué**, et la leçon a été ajoutée à `references/react-three.md`.
+
+C'est le comportement qu'on attend du skill : une règle de bonne pratique n'est pas une preuve, et c'est la mesure qui tranche.
+
 ## Ce que la démo montre, et ce qu'elle ne montre pas
 
 - **Le gain grandit avec les données** : O(n × m) contre O(n + m). Avec 10 fois plus de posts et de commentaires, l'ancien code fait 100 fois plus de travail, le nouveau 10 fois plus. Le point d'équilibre arrive alors beaucoup plus tôt.

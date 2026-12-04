@@ -16,6 +16,8 @@ useFrame(() => { ref.current.position.lerp(target.set(0, 1, 0), 0.1); });
 
 Piège : un objet au niveau du module est **partagé entre toutes les instances** du composant. S'il garde un état entre deux images, utiliser `useMemo(() => new THREE.Vector3(), [])` (un par instance).
 
+Mesurer avant de corriger les **petits tableaux et chaînes de vie très courte** (un `filter(…).map(…).join()` sur 5 éléments) : le moteur JavaScript les rend presque gratuits, et une version « sans allocation » peut être plus lente. Sur le musée de l'équipe, une boucle avec un masque de bits était 15 % plus lente que le `filter/map/join` qu'elle remplaçait (85 ns contre 99 ns par image) : correctif refusé. La règle vaut surtout pour les objets three.js (`Vector3`, `Matrix4`…) créés en nombre, par instance ou par nœud.
+
 ## r3f-setstate-frame
 
 `setState` dans `useFrame` : React re-rend le composant (et ses enfants) à chaque image.
